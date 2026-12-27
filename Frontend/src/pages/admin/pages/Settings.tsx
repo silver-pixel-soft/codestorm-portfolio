@@ -116,7 +116,7 @@ export const Settings: React.FC = () => {
             <div>
               <h3 className="text-base font-bold text-white">{profile.name}</h3>
               <p className="text-xs text-indigo-300 font-mono">{profile.role}</p>
-              <span className="text-[10px] text-slate-400 block mt-0.5">Silver Pixel Soft Lead Admin</span>
+              <span className="text-[10px] text-slate-400 block mt-0.5">CodeStorm Lead Admin</span>
             </div>
           </div>
 

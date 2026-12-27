@@ -26,7 +26,7 @@ async function sendEmail({ firstName, lastName, email, serviceNeeded, budget, me
           <tr>
             <td align="center" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); background-color: #0f172a; padding: 36px 30px; text-align: center;">
               <h1 style="color: #ffffff; font-size: 24px; font-weight: 700; margin: 0; tracking: 0.5px;">
-                Silver Pixel Soft
+                CodeStorm
               </h1>
               <p style="color: #94a3b8; font-size: 13px; text-transform: uppercase; letter-spacing: 1.5px; margin: 6px 0 0 0; font-weight: 600;">
                 New Service Inquiry Received
@@ -39,7 +39,7 @@ async function sendEmail({ firstName, lastName, email, serviceNeeded, budget, me
                 Hello Team,
               </h2>
               <p style="color: #475569; font-size: 15px; line-height: 1.6; margin: 0;">
-                You have received a new contact inquiry from the Silver Pixel Soft. Below are the details provided by the potential client:
+                You have received a new contact inquiry from CodeStorm. Below are the details provided by the potential client:
               </p>
             </td>
           </tr>
@@ -109,10 +109,10 @@ async function sendEmail({ firstName, lastName, email, serviceNeeded, budget, me
           <tr>
             <td style="background-color: #f8fafc; padding: 20px 40px; text-align: center; border-top: 1px solid #e2e8f0;">
               <p style="color: #94a3b8; font-size: 12px; margin: 0 0 6px 0;">
-                Sent automatically via Website Contact Form | <a href="https://silver-pixel-soft.pages.dev/" style="color: #64748b; text-decoration: underline;" target="_blank">Silver Pixel Soft</a>
+                Sent automatically via Website Contact Form | <a href="https://silver-pixel-soft.pages.dev/" style="color: #64748b; text-decoration: underline;" target="_blank">CodeStorm</a>
               </p>
               <p style="color: #cbd5e1; font-size: 11px; margin: 0;">
-                © Silver Pixel Soft. All rights reserved.
+                © CodeStorm. All rights reserved.
               </p>
             </td>
           </tr>

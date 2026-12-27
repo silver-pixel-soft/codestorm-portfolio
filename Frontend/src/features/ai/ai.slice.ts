@@ -19,7 +19,7 @@ export const INITIAL_MESSAGES: Message[] = [
   {
     id: "init-1",
     sender: "assistant",
-    text: "👋 **Hello! I'm Silver AI**, your interactive assistant for Silver Pixel Soft.\n\nI can help you explore our **featured projects**, **tech stack**, **client services**, or **pricing**. What would you like to know?",
+    text: "👋 **Hello! I'm CodeStorm AI**, your interactive assistant for CodeStorm.\n\nI can help you explore our **featured projects**, **tech stack**, **client services**, or **pricing**. What would you like to know?",
     timestamp: "Just now",
     chips: [
       "Show featured projects",
@@ -52,7 +52,7 @@ export const sendAIMessage = createAsyncThunk(
       return response.data?.data as { result: string; chips?: string[] };
     } catch (err: any) {
       const errorMessage =
-        err.response?.data?.message || err.message || "Failed to reach Silver AI assistant.";
+        err.response?.data?.message || err.message || "Failed to reach CodeStorm AI assistant.";
       return rejectWithValue(errorMessage);
     }
   }
@@ -89,7 +89,7 @@ export const aiSlice = createSlice({
           sender: "assistant",
           text:
             action.payload?.result ||
-            "Thank you for contacting Silver Pixel Soft. How else can I help?",
+            "Thank you for contacting CodeStorm. How else can I help?",
           timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
           chips: action.payload?.chips,
         });
@@ -101,7 +101,7 @@ export const aiSlice = createSlice({
           id: `ai-err-${Date.now()}`,
           sender: "assistant",
           text:
-            "⚠️ **Connection Notice**: I'm having trouble connecting to the Silver AI server. Please make sure the backend is running or reach out via our contact form.",
+            "⚠️ **Connection Notice**: I'm having trouble connecting to the CodeStorm AI server. Please make sure the backend is running or reach out via our contact form.",
           timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
           chips: ["Scroll to Contact Form", "What services do you provide?"],
         });

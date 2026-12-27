@@ -6,48 +6,144 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+const NAV_ITEMS = [
+  { name: "Home", id: "home" },
+  { name: "About", id: "about" },
+  { name: "Services", id: "service" },
+  { name: "Process", id: "process" },
+  { name: "Work", id: "work" },
+  { name: "Reviews", id: "testimonials" },
+  { name: "Pricing", id: "pricing" },
+];
+
 const Header = () => {
   const scrollToSection = useScrollToSection();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>("home");
   const menuRef = useRef<HTMLDivElement>(null);
   const headerRef = useRef<HTMLElement>(null);
+  const navListRef = useRef<HTMLUListElement>(null);
+  const navItemRefs = useRef<Record<string, HTMLLIElement | null>>({});
+  const indicatorRef = useRef<HTMLSpanElement>(null);
   const tl = useRef<gsap.core.Timeline | null>(null);
   const isMobileMenuOpenRef = useRef(isMobileMenuOpen);
   const showAnimRef = useRef<gsap.core.Tween | null>(null);
+  const clickLockUntilRef = useRef<number>(0);
 
   useEffect(() => {
     isMobileMenuOpenRef.current = isMobileMenuOpen;
   }, [isMobileMenuOpen]);
 
+  // Scroll-spy: detect which section is currently in front of the viewport
   useEffect(() => {
-    const handleScroll = () => {
-      const isScrolled = window.scrollY > 20;
-      setScrolled(isScrolled);
+    let rafId = 0;
+
+    const updateActiveSection = () => {
+      rafId = 0;
+      const scrollY = window.scrollY;
+      setScrolled(scrollY > 20);
+
       // Guarantee: when at top of page, always ensure header is fully visible
-      if (window.scrollY <= 10 && headerRef.current) {
+      if (scrollY <= 10 && headerRef.current) {
         gsap.to(headerRef.current, { yPercent: 0, duration: 0.2, overwrite: "auto" });
       }
+
+      // Briefly respect manual click target while smooth scroll travels
+      if (Date.now() < clickLockUntilRef.current) return;
+
+      // If scrolled to the very top, always highlight Home
+      if (scrollY < 120) {
+        setActiveSection("home");
+        return;
+      }
+
+      const probeY = window.innerHeight * 0.35;
+      let current = "home";
+
+      for (const item of NAV_ITEMS) {
+        const el = document.getElementById(item.id);
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        if (rect.top <= probeY) {
+          current = item.id;
+        }
+      }
+
+      // If user is in the Contact section at bottom, clear pill highlight
+      const contactEl = document.getElementById("contact");
+      if (contactEl) {
+        const cRect = contactEl.getBoundingClientRect();
+        if (cRect.top <= probeY) {
+          current = "contact";
+        }
+      }
+
+      setActiveSection(current);
     };
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
+
+    const onScroll = () => {
+      if (!rafId) {
+        rafId = requestAnimationFrame(updateActiveSection);
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll, { passive: true });
+    updateActiveSection();
+
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
-  const navItems = [
-    { name: "Home", id: "home" },
-    { name: "About", id: "about" },
-    { name: "Services", id: "service" },
-    { name: "Work", id: "work" },
-    { name: "Process", id: "process" },
-    { name: "Pricing", id: "pricing" },
-    { name: "Reviews", id: "testimonials" },
-  ];
+  // Animate sliding active pill indicator on desktop nav bar
+  useEffect(() => {
+    const moveIndicator = (instant = false) => {
+      const indicator = indicatorRef.current;
+      const list = navListRef.current;
+      if (!indicator || !list) return;
+
+      const activeEl = navItemRefs.current[activeSection];
+      if (!activeEl) {
+        gsap.to(indicator, { opacity: 0, scale: 0.9, duration: 0.25, ease: "power2.out" });
+        return;
+      }
+
+      const listRect = list.getBoundingClientRect();
+      const itemRect = activeEl.getBoundingClientRect();
+      const x = itemRect.left - listRect.left;
+      const width = itemRect.width;
+
+      if (instant) {
+        gsap.set(indicator, { x, width, opacity: 1, scale: 1 });
+      } else {
+        gsap.to(indicator, {
+          x,
+          width,
+          opacity: 1,
+          scale: 1,
+          duration: 0.4,
+          ease: "power3.out",
+          overwrite: "auto",
+        });
+      }
+    };
+
+    moveIndicator();
+    const onResize = () => moveIndicator(true);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [activeSection]);
 
   const handleNavClick = (id: string) => {
     if (headerRef.current) {
       gsap.to(headerRef.current, { yPercent: 0, duration: 0.25, overwrite: "auto" });
     }
+    setActiveSection(id);
+    clickLockUntilRef.current = Date.now() + 900;
     scrollToSection(id);
     setIsMobileMenuOpen(false);
   };
@@ -158,7 +254,7 @@ const Header = () => {
         ref={headerRef}
         className={`fixed top-0 left-0 right-0 z-50 w-full transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 ${
           scrolled
-            ? "border-b border-white/[0.08] bg-[#030712]/80 backdrop-blur-xl shadow-2xl shadow-black/40"
+            ? "border-b border-cyan-400/[0.1] bg-[#040711]/78 backdrop-blur-2xl shadow-[0_12px_40px_rgba(0,0,0,0.55)]"
             : "border-b border-transparent bg-transparent"
         }`}
       >
@@ -171,14 +267,14 @@ const Header = () => {
             <div className="relative flex h-10 w-10 items-center justify-center">
               <div className="absolute inset-0 bg-sky-500/25 rounded-full blur-md opacity-60 group-hover:opacity-100 group-hover:scale-125 transition-all duration-300" />
               <img
-                src="/SPS.png"
-                alt="Silver Pixel Soft Logo"
+                src="/codestorm-logo.png"
+                alt="CodeStorm Logo"
                 className="relative h-10 w-10 object-contain drop-shadow-[0_0_12px_rgba(56,189,248,0.45)] transition-transform group-hover:scale-110 duration-300"
               />
             </div>
             <div className="flex flex-col">
               <span className="text-lg font-extrabold tracking-tight text-white group-hover:text-sky-300 transition-colors leading-tight">
-                Silver Pixel Soft
+                CodeStorm
               </span>
               <span className="text-[10px] uppercase tracking-widest text-sky-400/80 font-mono font-semibold">
                 Digital Agency
@@ -186,18 +282,38 @@ const Header = () => {
             </div>
           </div>
 
-          {/* Desktop Nav Pills */}
-          <nav className="hidden items-center gap-1 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1.5 backdrop-blur-md md:flex shadow-inner">
-            <ul className="flex items-center gap-1 text-sm font-medium text-neutral-300">
-              {navItems.map((item) => (
-                <li
-                  key={item.id}
-                  className="cursor-pointer rounded-full px-4 py-1.5 transition-all duration-200 hover:text-white hover:bg-white/[0.06] active:scale-95"
-                  onClick={() => handleNavClick(item.id)}
-                >
-                  {item.name}
-                </li>
-              ))}
+          {/* Desktop Nav Pills with Sliding Active Indicator */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden items-center rounded-full border border-white/[0.08] bg-white/[0.03] px-2 py-1.5 backdrop-blur-md md:flex shadow-inner"
+          >
+            <ul ref={navListRef} className="relative flex items-center gap-0.5 text-sm font-medium text-neutral-300">
+              {/* Sliding Lavender Pill Indicator */}
+              <span
+                ref={indicatorRef}
+                aria-hidden="true"
+                className="pointer-events-none absolute top-0 left-0 h-full rounded-full bg-gradient-to-r from-[#c4b5fd]/25 via-[#a78bfa]/30 to-[#d8b4fe]/25 border border-[#c4b5fd]/55 shadow-[0_0_20px_rgba(167,139,250,0.35)] opacity-0"
+              />
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <li
+                    key={item.id}
+                    ref={(el) => {
+                      navItemRefs.current[item.id] = el;
+                    }}
+                    aria-current={isActive ? "true" : undefined}
+                    className={`relative z-10 cursor-pointer rounded-full px-4 py-1.5 transition-colors duration-200 active:scale-95 ${
+                      isActive
+                        ? "text-[#e9d5ff] font-semibold"
+                        : "text-slate-300 hover:text-[#ddd6fe]"
+                    }`}
+                    onClick={() => handleNavClick(item.id)}
+                  >
+                    {item.name}
+                  </li>
+                );
+              })}
             </ul>
           </nav>
 
@@ -253,10 +369,10 @@ const Header = () => {
         <div className="flex h-20 items-center justify-between px-6 sm:px-8 border-b border-white/5 shrink-0">
           <div className="flex items-center gap-3">
             <div className="h-9 w-9 rounded-xl bg-white/[0.06] border border-white/10 p-1 flex items-center justify-center overflow-hidden shadow-inner">
-              <img src="/SPS.png" alt="Silver Pixel Soft Logo" className="h-full w-full object-contain" />
+              <img src="/codestorm-logo.png" alt="CodeStorm Logo" className="h-full w-full object-contain" />
             </div>
             <div className="flex flex-col">
-              <span className="text-sm font-bold tracking-tight text-white">Silver Pixel Soft</span>
+              <span className="text-sm font-bold tracking-tight text-white">CodeStorm</span>
               <span className="text-[10px] text-sky-400 font-mono">Digital Agency</span>
             </div>
           </div>
@@ -278,16 +394,35 @@ const Header = () => {
         >
           <div className="min-h-full flex flex-col justify-between gap-8">
             <ul className="flex flex-col gap-4 text-xl sm:text-2xl font-bold tracking-tight text-white">
-              {navItems.map((item) => (
-                <li
-                  key={item.id}
-                  className="mobile-nav-link group flex items-center justify-between cursor-pointer py-2.5 border-b border-white/[0.04] transition-colors hover:text-sky-400"
-                  onClick={() => handleNavClick(item.id)}
-                >
-                  <span>{item.name}</span>
-                  <ArrowUpRight className="h-5 w-5 opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all text-sky-400" />
-                </li>
-              ))}
+              {NAV_ITEMS.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <li
+                    key={item.id}
+                    aria-current={isActive ? "true" : undefined}
+                    className={`mobile-nav-link group flex items-center justify-between cursor-pointer py-2.5 border-b transition-colors ${
+                      isActive
+                        ? "border-[#c4b5fd]/50 text-[#d8b4fe]"
+                        : "border-white/[0.04] text-white hover:text-[#d8b4fe]"
+                    }`}
+                    onClick={() => handleNavClick(item.id)}
+                  >
+                    <span className="flex items-center gap-3">
+                      {isActive && (
+                        <span className="h-2 w-2 rounded-full bg-[#c4b5fd] shadow-[0_0_12px_rgba(196,181,253,0.95)] animate-pulse" />
+                      )}
+                      <span>{item.name}</span>
+                    </span>
+                    <ArrowUpRight
+                      className={`h-5 w-5 transition-all text-[#c4b5fd] ${
+                        isActive
+                          ? "opacity-100 translate-x-0"
+                          : "opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0"
+                      }`}
+                    />
+                  </li>
+                );
+              })}
             </ul>
 
             <div className="mobile-nav-link flex flex-col gap-4 pt-4 shrink-0">

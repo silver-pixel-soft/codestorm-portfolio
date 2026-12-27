@@ -364,15 +364,19 @@ const Work = () => {
   return (
     <section id="work" ref={containerRef} className="py-20 sm:py-28 px-4 sm:px-6 lg:px-20 mx-auto max-w-7xl relative overflow-hidden">
       {/* Background ambient decorative glow */}
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[600px] h-[350px] bg-sky-500/10 blur-[130px] -z-10 pointer-events-none rounded-full" />
-      <div className="absolute bottom-1/4 right-10 w-[450px] h-[300px] bg-indigo-500/10 blur-[120px] -z-10 pointer-events-none rounded-full" />
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-[620px] h-[360px] bg-cyan-500/10 blur-[140px] -z-10 pointer-events-none rounded-full animate-glow-breathe" />
+      <div className="absolute bottom-1/4 right-10 w-[460px] h-[300px] bg-indigo-500/12 blur-[130px] -z-10 pointer-events-none rounded-full" />
 
       {/* Top Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
         <SectionHeading
           align="left"
           subtitle="Our Portfolio"
-          title="Featured Projects"
+          title={
+            <>
+              Featured <span className="gradient-text-primary">Projects</span>
+            </>
+          }
           description="Explore our handpicked flagship applications showcasing cutting-edge frontend engineering, scalable architecture, and fluid motion design."
           className="mb-0"
         />
@@ -380,7 +384,7 @@ const Work = () => {
           onClick={() => navigate("/all-projects")}
           variant="secondary"
           size="lg"
-          className="whitespace-nowrap gap-2 self-start md:self-end border-white/10 hover:border-sky-500/40 hover:bg-white/[0.08] transition-all"
+          className="whitespace-nowrap gap-2 self-start md:self-end"
         >
           <span>View All Projects</span>
           <ArrowRight className="w-4 h-4" />
@@ -394,7 +398,12 @@ const Work = () => {
         {homeProjects.map((project, idx) => (
           <div
             key={project.id}
-            className="group relative rounded-3xl overflow-hidden bg-[#090d18] border border-white/[0.08] hover:border-sky-500/40 transition-all duration-300 hover:-translate-y-1.5 shadow-2xl flex flex-col"
+            onMouseMove={(e) => {
+              const r = e.currentTarget.getBoundingClientRect();
+              e.currentTarget.style.setProperty("--spot-x", `${e.clientX - r.left}px`);
+              e.currentTarget.style.setProperty("--spot-y", `${e.clientY - r.top}px`);
+            }}
+            className="spotlight-card card-surface card-surface-hover group relative rounded-3xl overflow-hidden shadow-2xl flex flex-col"
           >
             {/* Image Preview Container */}
             <div className="relative aspect-[16/10] overflow-hidden bg-black/60">
@@ -505,7 +514,7 @@ const Work = () => {
                         href={project.links[1].url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-xs font-semibold text-white transition-all shadow-md shadow-sky-500/20"
+                        className="btn-shimmer inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:shadow-[0_0_18px_rgba(34,211,238,0.45)] text-xs font-semibold text-white transition-all"
                         title="Open Live Preview"
                       >
                         <span>Live Demo</span>

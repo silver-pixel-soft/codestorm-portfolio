@@ -220,14 +220,14 @@ export const Dashboard: React.FC<DashboardProps> = ({ onLogout }) => {
               <div className="relative flex h-9 w-9 items-center justify-center">
                 <div className="absolute inset-0 bg-sky-500/30 rounded-full blur-sm opacity-70 group-hover:opacity-100 transition-opacity" />
                 <img
-                  src="/SPS.png"
-                  alt="Silver Pixel Soft Logo"
+                  src="/codestorm-logo.png"
+                  alt="CodeStorm Logo"
                   className="relative h-9 w-9 object-contain drop-shadow-[0_0_12px_rgba(56,189,248,0.5)] transition-transform group-hover:scale-105"
                 />
               </div>
               <div className="flex flex-col">
                 <span className="text-sm font-extrabold text-white tracking-tight">
-                  Silver Pixel Soft
+                  CodeStorm
                 </span>
                 <span className="text-[9px] uppercase tracking-widest text-cyan-400 font-mono font-bold flex items-center gap-1">
                   <span>Cockpit</span>
@@ -887,7 +887,7 @@ export const Dashboard: React.FC<DashboardProps> = ({ onLogout }) => {
               </div>
 
               <a
-                href={`mailto:${selectedRequest.email}?subject=Silver Pixel Soft Proposal: ${selectedRequest.company}`}
+                href={`mailto:${selectedRequest.email}?subject=CodeStorm Proposal: ${selectedRequest.company}`}
                 className="px-4 py-2.5 rounded-full bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold flex items-center gap-1.5 transition-all"
               >
                 <Send className="w-3.5 h-3.5" />

@@ -117,8 +117,8 @@ const Contact = () => {
   return (
     <section id="contact" ref={containerRef} className="py-20 sm:py-28 px-4 sm:px-6 lg:px-20 mx-auto max-w-7xl relative overflow-hidden">
       {/* Ambient Glow Orbs */}
-      <div className="absolute top-1/2 right-1/4 w-[500px] h-[500px] bg-sky-500/10 rounded-full blur-[140px] pointer-events-none -z-10" />
-      <div className="absolute bottom-10 left-1/4 w-[450px] h-[450px] bg-purple-500/10 rounded-full blur-[140px] pointer-events-none -z-10" />
+      <div className="absolute top-1/2 right-1/4 w-[520px] h-[520px] bg-cyan-500/10 rounded-full blur-[140px] pointer-events-none -z-10 animate-glow-breathe" />
+      <div className="absolute bottom-10 left-1/4 w-[460px] h-[460px] bg-indigo-500/12 rounded-full blur-[140px] pointer-events-none -z-10" />
 
       <div className="grid lg:grid-cols-12 gap-12 lg:gap-16 relative z-10 items-start">
         
@@ -127,7 +127,12 @@ const Contact = () => {
           <SectionHeading
             align="left"
             subtitle="Let's Connect"
-            title="Have an Idea? Let's Engineer It."
+            title={
+              <>
+                Have an Idea?{" "}
+                <span className="gradient-text-primary">Let's Engineer It.</span>
+              </>
+            }
             description="Whether you're starting from scratch, scaling an existing product, or need a dedicated engineering pod — we're ready to make it real."
             className="mb-8"
           />
@@ -213,7 +218,7 @@ const Contact = () => {
         {/* Right Column: High-End Interactive Contact Form */}
         <div
           ref={rightColRef}
-          className="lg:col-span-7 bg-[#090d18]/90 border border-white/[0.1] rounded-3xl p-8 sm:p-10 shadow-2xl backdrop-blur-xl relative"
+          className="electric-border lg:col-span-7 bg-[#080e1d]/92 rounded-3xl p-8 sm:p-10 shadow-[0_24px_70px_rgba(0,0,0,0.65)] backdrop-blur-2xl relative overflow-hidden"
         >
           {isSuccess ? (
             <div className="py-16 text-center space-y-4">

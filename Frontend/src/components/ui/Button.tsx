@@ -8,13 +8,16 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ children, className, variant = "primary", size = "md", ...props }, ref) => {
-    const baseStyles = "inline-flex items-center justify-center font-semibold transition-all duration-200 focus:outline-none disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none";
+    const baseStyles =
+      "inline-flex items-center justify-center font-semibold transition-all duration-300 ease-out focus:outline-none disabled:opacity-50 disabled:pointer-events-none cursor-pointer select-none";
 
     const variants = {
-      primary: "bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 text-white hover:shadow-[0_0_28px_rgba(99,102,241,0.55)] hover:scale-[1.02] active:scale-[0.98] border border-white/10",
-      secondary: "bg-white/[0.06] border border-white/[0.18] text-white hover:bg-indigo-500/15 hover:border-indigo-400/50 hover:scale-[1.02] active:scale-[0.98] backdrop-blur-md shadow-sm",
-      ghost: "text-slate-300 hover:text-indigo-300 hover:bg-indigo-500/10 rounded-xl",
-      icon: "bg-white/[0.06] border border-white/10 backdrop-blur-md text-white hover:bg-indigo-600 hover:border-indigo-400",
+      primary:
+        "btn-shimmer bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-600 text-white shadow-[0_0_24px_rgba(34,211,238,0.28)] hover:shadow-[0_0_36px_rgba(34,211,238,0.5),0_0_16px_rgba(99,102,241,0.45)] hover:scale-[1.03] active:scale-[0.97] border border-cyan-300/30",
+      secondary:
+        "bg-white/[0.04] border border-white/[0.14] text-white hover:bg-cyan-500/10 hover:border-cyan-400/50 hover:shadow-[0_0_20px_rgba(34,211,238,0.16)] hover:scale-[1.02] active:scale-[0.98] backdrop-blur-md",
+      ghost: "text-slate-300 hover:text-cyan-300 hover:bg-cyan-500/10 rounded-xl",
+      icon: "bg-white/[0.05] border border-white/10 backdrop-blur-md text-white hover:bg-cyan-500/20 hover:border-cyan-400/50",
     };
 
     const sizes = {

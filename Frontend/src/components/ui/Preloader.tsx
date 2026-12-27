@@ -16,7 +16,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
   const progressLineRef = useRef<HTMLDivElement>(null);
   
   const [progress, setProgress] = useState(0);
-  const brandName = "Silver Pixel Soft";
+  const brandName = "CodeStorm";
 
   useGSAP(() => {
     const tl = gsap.timeline({
@@ -90,7 +90,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
           <div
             key={i}
             ref={(el) => { columnsRef.current[i] = el; }}
-            className="h-full flex-1 bg-[#030712]"
+            className="h-full flex-1 bg-[#040711]"
           />
         ))}
       </div>
@@ -100,11 +100,11 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
         
         {/* Brand Logo Emblem */}
         <div ref={logoRef} className="mb-3 relative flex items-center justify-center">
-          <div className="absolute w-24 h-24 bg-sky-500/25 rounded-full blur-2xl animate-pulse" />
+          <div className="absolute w-32 h-32 bg-gradient-to-tr from-cyan-500/30 to-indigo-500/30 rounded-full blur-2xl animate-pulse" />
           <img
-            src="/SPS.png"
-            alt="Silver Pixel Soft Logo"
-            className="relative w-18 h-18 sm:w-24 sm:h-24 object-contain drop-shadow-[0_0_25px_rgba(56,189,248,0.5)]"
+            src="/codestorm-logo.png"
+            alt="CodeStorm Logo"
+            className="relative w-20 h-20 sm:w-28 sm:h-28 object-contain drop-shadow-[0_0_32px_rgba(34,211,238,0.65)]"
           />
         </div>
 
@@ -134,7 +134,7 @@ export const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
       <div className="absolute bottom-0 left-0 w-full h-1 bg-white/5 z-10">
         <div 
           ref={progressLineRef}
-          className="h-full w-0 bg-sky-500 shadow-[0_0_20px_rgba(14,165,233,0.5)]"
+          className="h-full w-0 bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 shadow-[0_0_24px_rgba(34,211,238,0.7)]"
         />
       </div>
     </div>

@@ -169,7 +169,7 @@ export const AIAssistant: React.FC = () => {
               </div>
               <div>
                 <div className="flex items-center gap-1.5">
-                  <h3 className="text-sm font-bold text-white tracking-tight">Silver AI</h3>
+                  <h3 className="text-sm font-bold text-white tracking-tight">CodeStorm AI</h3>
                   <span className="px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-300 text-[10px] font-mono font-semibold">
                     PRO
                   </span>
@@ -227,7 +227,7 @@ export const AIAssistant: React.FC = () => {
                 <div className="flex items-end gap-2 max-w-[85%]">
                   {msg.sender === "assistant" && (
                     <div className="w-6 h-6 rounded-full bg-[#090d18] border border-sky-400/40 p-0.5 flex items-center justify-center flex-shrink-0 mb-1 overflow-hidden shadow-sm">
-                      <img src="/SPS.png" alt="SPS" className="w-full h-full object-contain" />
+                      <img src="/codestorm-logo.png" alt="CodeStorm" className="w-full h-full object-contain" />
                     </div>
                   )}
 
@@ -319,7 +319,7 @@ export const AIAssistant: React.FC = () => {
               </button>
             </div>
             <div className="flex items-center justify-between text-[10px] text-neutral-500 mt-2 px-1">
-              <span>Silver AI v1.0 • Knowledge Concierge</span>
+              <span>CodeStorm AI v1.0 • Knowledge Concierge</span>
               <span className="text-sky-400/80">Press Enter ↵</span>
             </div>
           </div>
@@ -337,7 +337,7 @@ export const AIAssistant: React.FC = () => {
             className="hidden sm:inline-flex items-center gap-1.5 mr-3 px-3 py-1.5 rounded-full bg-black/80 backdrop-blur-md border border-white/15 text-xs font-semibold text-neutral-200 hover:text-white hover:border-sky-400/40 shadow-xl transition-all hover:scale-105"
           >
             <Sparkles className="w-3.5 h-3.5 text-sky-400 animate-pulse" />
-            <span>Ask Silver AI</span>
+            <span>Ask CodeStorm AI</span>
           </button>
         )}
 

@@ -19,8 +19,15 @@ import { useNavigate } from "react-router-dom";
 import { CustomCursor } from "../components/ui/CustomCursor";
 import { AIAssistant } from "../components/ui/AIAssistant";
 import { projectsData, type ProjectItem } from "../components/sections/Work";
+import { useSEO } from "../hooks/useSEO";
 
 const AllProject = () => {
+  useSEO({
+    title: "Portfolio & Case Studies | CodeStorm",
+    description:
+      "Explore CodeStorm's full archive of enterprise web apps, AI autonomous agents, and bespoke UI/UX design systems with technical architecture specs.",
+    canonicalPath: "/all-projects",
+  });
   const containerRef = useRef<HTMLDivElement>(null);
   const projectsListRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
@@ -119,13 +126,13 @@ const AllProject = () => {
             <div className="relative flex h-8 w-8 items-center justify-center">
               <div className="absolute inset-0 bg-sky-500/20 rounded-full blur-sm opacity-60 group-hover:opacity-100 transition-opacity" />
               <img
-                src="/SPS.png"
-                alt="Silver Pixel Soft Logo"
+                src="/codestorm-logo.png"
+                alt="CodeStorm Logo"
                 className="relative h-8 w-8 object-contain drop-shadow-[0_0_10px_rgba(56,189,248,0.45)] transition-transform group-hover:scale-110"
               />
             </div>
             <span className="text-sm font-bold text-white group-hover:text-sky-300 transition-colors hidden sm:inline-block">
-              Silver Pixel Soft
+              CodeStorm
             </span>
           </div>
         </div>

@@ -7,9 +7,9 @@ const Footer = () => {
   const scrollToSection = useScrollToSection();
 
   return (
-    <footer className="border-t border-white/[0.08] bg-[#02050c] px-4 sm:px-6 py-16 lg:px-20 relative overflow-hidden">
+    <footer className="border-t border-cyan-400/[0.1] bg-[#02050d] px-4 sm:px-6 py-16 lg:px-20 relative overflow-hidden">
       {/* Background ambient glow */}
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[800px] h-[300px] bg-sky-500/[0.03] rounded-full blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[900px] h-[340px] bg-gradient-to-t from-cyan-500/[0.07] via-indigo-500/[0.04] to-transparent rounded-full blur-[130px] pointer-events-none" />
 
       <div className="mx-auto max-w-7xl grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 font-medium relative z-10">
         
@@ -19,14 +19,14 @@ const Footer = () => {
             <div className="relative flex h-10 w-10 items-center justify-center">
               <div className="absolute inset-0 bg-sky-500/20 rounded-full blur-md opacity-60" />
               <img
-                src="/SPS.png"
-                alt="Silver Pixel Soft Logo"
+                src="/codestorm-logo.png"
+                alt="CodeStorm Logo"
                 className="relative h-10 w-10 object-contain drop-shadow-[0_0_12px_rgba(56,189,248,0.45)]"
               />
             </div>
             <div className="flex flex-col">
               <span className="text-xl font-extrabold text-white tracking-tight leading-tight">
-                Silver Pixel Soft
+                CodeStorm
               </span>
               <span className="text-[10px] uppercase tracking-widest text-sky-400/80 font-mono font-semibold">
                 Studio & Labs
@@ -170,7 +170,7 @@ const Footer = () => {
 
       {/* Bottom Sub-footer */}
       <div className="mx-auto max-w-7xl mt-16 pt-8 border-t border-white/[0.06] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-neutral-500">
-        <p>© {new Date().getFullYear()} Silver Pixel Soft. All rights reserved.</p>
+        <p>© {new Date().getFullYear()} CodeStorm. All rights reserved.</p>
         <p className="flex items-center gap-1">
           <span>Engineered with passion for high performance</span>
           <span className="text-sky-400 font-bold">•</span>

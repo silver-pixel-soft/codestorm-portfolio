@@ -1,8 +1,8 @@
 <div align="center">
 
-  <img src="Frontend/public/SPS.png" alt="Silver Pixel Soft Logo" width="110" height="110" style="filter: drop-shadow(0 0 25px rgba(56, 189, 248, 0.45)); margin-bottom: 12px;" />
+  <img src="Frontend/public/codestorm-logo.png" alt="CodeStorm Logo" width="110" height="110" style="filter: drop-shadow(0 0 25px rgba(56, 189, 248, 0.45)); margin-bottom: 12px;" />
 
-  # ⚡ SILVER PIXEL SOFT
+  # ⚡ CODESTORM
   ### **Next-Gen Software & Digital Experience Agency**
 
   <p align="center">
@@ -163,7 +163,7 @@ silver-pixel-soft-portfolio/
 ├── README.md                           # Documentation & Overview
 └── Frontend/
     ├── public/
-    │   ├── SPS.png                     # Official transparent brand logo
+    │   ├── codestorm-logo.png          # Official transparent brand logo
     │   ├── favicon.ico                 # Studio browser icon
     │   └── site.webmanifest            # PWA manifest
     ├── src/

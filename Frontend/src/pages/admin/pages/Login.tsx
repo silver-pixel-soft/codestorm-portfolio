@@ -97,8 +97,8 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess, onForgotPassword }) => {
           <div className="relative inline-flex h-14 w-14 items-center justify-center mb-4">
             <div className="absolute inset-0 bg-sky-500/30 rounded-2xl blur-lg animate-pulse" />
             <img
-              src="/SPS.png"
-              alt="Silver Pixel Soft Logo"
+              src="/codestorm-logo.png"
+              alt="CodeStorm Logo"
               className="relative h-12 w-12 object-contain drop-shadow-[0_0_15px_rgba(56,189,248,0.5)]"
             />
           </div>

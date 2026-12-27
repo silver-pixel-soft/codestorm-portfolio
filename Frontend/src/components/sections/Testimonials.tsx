@@ -65,22 +65,27 @@ const Testimonials = () => {
 
       <SectionHeading
         subtitle="Social Proof"
-        title="Trusted by Fast-Growing Companies"
-        description="Don't just take our word for it. Here is genuine feedback from startup founders and engineering leaders who partnered with Silver Pixel Soft."
+        title={
+          <>
+            Trusted by{" "}
+            <span className="gradient-text-primary">Fast-Growing Companies</span>
+          </>
+        }
+        description="Don't just take our word for it. Here is genuine feedback from startup founders and engineering leaders who partnered with CodeStorm."
       />
 
       {/* Reviews Grid */}
       {displayedReviews.length === 0 ? (
-        <div className="rounded-3xl bg-[#090d18] border border-white/[0.08] p-12 text-center max-w-xl mx-auto space-y-4 relative z-10">
+        <div className="spotlight-card card-surface rounded-3xl p-12 text-center max-w-xl mx-auto space-y-4 relative z-10">
           <Quote className="w-10 h-10 text-slate-600 mx-auto" />
           <h4 className="text-lg font-bold text-white">No Client Reviews Yet</h4>
           <p className="text-sm text-slate-400">
-            Be the first partner to share your experience working with Silver Pixel Soft.
+            Be the first partner to share your experience working with CodeStorm.
           </p>
           <div className="pt-2">
             <button
               onClick={() => navigate("/user/review", { state: { write: true } })}
-              className="px-6 py-2.5 rounded-full bg-gradient-to-r from-indigo-500 to-cyan-500 text-white text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer inline-flex items-center gap-2"
+              className="btn-shimmer px-6 py-2.5 rounded-full bg-gradient-to-r from-cyan-500 to-indigo-600 text-white text-xs font-semibold hover:shadow-[0_0_24px_rgba(34,211,238,0.4)] hover:scale-105 transition-all cursor-pointer inline-flex items-center gap-2"
             >
               <PlusCircle className="w-3.5 h-3.5" />
               <span>Write the First Review</span>
@@ -186,7 +191,7 @@ const Testimonials = () => {
       <div className="mt-12 flex flex-col sm:flex-row items-center justify-center gap-4 relative z-10">
         <button
           onClick={() => navigate("/user/review")}
-          className="w-full sm:w-auto px-7 py-3 rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-cyan-500 text-white font-semibold text-xs sm:text-sm shadow-[0_0_24px_rgba(99,102,241,0.4)] hover:shadow-[0_0_36px_rgba(99,102,241,0.6)] hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
+          className="btn-shimmer w-full sm:w-auto px-7 py-3 rounded-full bg-gradient-to-r from-cyan-500 via-blue-500 to-indigo-600 text-white font-semibold text-xs sm:text-sm shadow-[0_0_24px_rgba(34,211,238,0.3)] hover:shadow-[0_0_36px_rgba(34,211,238,0.5)] hover:scale-105 active:scale-95 transition-all flex items-center justify-center gap-2 cursor-pointer"
         >
           <span>Explore All Client Reviews (Wall of Love)</span>
           <ArrowRight className="w-4 h-4" />

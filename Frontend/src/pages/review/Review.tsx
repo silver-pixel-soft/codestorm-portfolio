@@ -25,8 +25,15 @@ import { Footer } from "../../components/layouts";
 import { ReviewForm } from "./ReviewForm";
 import { ReviewWall } from "./ReviewWall";
 import { type ReviewItem } from "./reviewData";
+import { useSEO } from "../../hooks/useSEO";
 
 const Review: React.FC = () => {
+  useSEO({
+    title: "Client Reviews & Wall of Love | CodeStorm",
+    description:
+      "Read verified testimonials from founders, engineering leaders, and product teams who partnered with CodeStorm, or submit your own project review.",
+    canonicalPath: "/user/review",
+  });
   const navigate = useNavigate();
   const location = useLocation();
   const containerRef = useRef<HTMLDivElement>(null);
@@ -154,14 +161,14 @@ const Review: React.FC = () => {
               <div className="relative flex h-8 w-8 items-center justify-center">
                 <div className="absolute inset-0 bg-sky-500/20 rounded-full blur-sm opacity-60 group-hover:opacity-100 transition-opacity" />
                 <img
-                  src="/SPS.png"
-                  alt="Silver Pixel Soft Logo"
+                  src="/codestorm-logo.png"
+                  alt="CodeStorm Logo"
                   className="relative h-8 w-8 object-contain drop-shadow-[0_0_10px_rgba(56,189,248,0.45)] transition-transform group-hover:scale-110"
                 />
               </div>
               <div className="flex flex-col">
                 <span className="text-sm font-bold text-white tracking-tight">
-                  Silver Pixel Soft
+                  CodeStorm
                 </span>
                 <span className="text-[9px] uppercase tracking-widest text-sky-400 font-mono">
                   Client Reviews & Proof
@@ -224,7 +231,7 @@ const Review: React.FC = () => {
 
           <p className="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl mx-auto">
             Explore authentic testimonials from forward-thinking founders, engineering
-            directors, and product teams who trusted Silver Pixel Soft to build their
+            directors, and product teams who trusted CodeStorm to build their
             critical digital systems.
           </p>
 

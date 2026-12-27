@@ -37,7 +37,7 @@ export const DEFAULT_ADMIN: AdminUser = {
   email: "admin@silverpixelsoft.com",
   role: "Principal Director & Lead Architect",
   avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=80",
-  agencyName: "Silver Pixel Soft Studio & Labs",
+  agencyName: "CodeStorm Studio & Labs",
   notificationsEnabled: true,
   twoFactorEnabled: false,
 };

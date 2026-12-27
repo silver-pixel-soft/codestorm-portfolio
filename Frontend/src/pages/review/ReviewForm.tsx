@@ -230,7 +230,7 @@ export const ReviewForm: React.FC<ReviewFormProps> = ({
               <p className="text-sm text-slate-300 mt-2">
                 Your direct review helps us continuously elevate our engineering
                 craftsmanship and lets future partners know what it’s like to work
-                with Silver Pixel Soft.
+                with CodeStorm.
               </p>
             </div>
 
@@ -659,7 +659,7 @@ export const ReviewForm: React.FC<ReviewFormProps> = ({
                   className="mt-1 w-4 h-4 rounded accent-indigo-500 cursor-pointer"
                 />
                 <span className="text-xs text-slate-300 leading-relaxed">
-                  I confirm that this review represents an authentic engagement with Silver Pixel Soft.
+                  I confirm that this review represents an authentic engagement with CodeStorm.
                 </span>
               </label>
 
@@ -671,7 +671,7 @@ export const ReviewForm: React.FC<ReviewFormProps> = ({
                   className="mt-1 w-4 h-4 rounded accent-indigo-500 cursor-pointer"
                 />
                 <span className="text-xs text-slate-300 leading-relaxed">
-                  Allow Silver Pixel Soft to feature this testimonial on its website, portfolio, and pitch decks.
+                  Allow CodeStorm to feature this testimonial on its website, portfolio, and pitch decks.
                 </span>
               </label>
             </div>

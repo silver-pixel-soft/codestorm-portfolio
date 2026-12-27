@@ -2,16 +2,22 @@ import { useRef, useState } from "react";
 import { Check, Sparkles, ChevronDown, Zap, HelpCircle } from "lucide-react";
 import { SectionHeading } from "../ui/SectionHeading";
 import { Button } from "../ui/Button";
+import { SpotlightCard } from "../ui/SpotlightCard";
+import { MagneticWrapper } from "../ui/MagneticWrapper";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import useScrollToSection from "../../hooks/useScrollToSection";
+
+gsap.registerPlugin(ScrollTrigger);
 
 const plans = [
   {
     name: "Starter / MVP",
     price: "INR 9,999+",
     timeline: "1 - 2 Weeks Turnaround",
-    description: "Ideal for founders looking to validate ideas quickly with a clean, high-performing MVP.",
+    description:
+      "Ideal for founders looking to validate ideas quickly with a clean, high-performing MVP.",
     popular: false,
     features: [
       "Full Product Discovery & Wireframes",
@@ -19,7 +25,7 @@ const plans = [
       "Mobile Responsive & Fast Load Times",
       "Contact Form & Lead Capture",
       "100% Source Code Ownership",
-      "14 Days Post-Launch Support"
+      "14 Days Post-Launch Support",
     ],
   },
   {
@@ -27,7 +33,8 @@ const plans = [
     price: "INR 19,999+",
     timeline: "3 - 4 Weeks Turnaround",
     popular: true,
-    description: "Designed for growing startups needing a full-stack, scalable application with integrations.",
+    description:
+      "Designed for growing startups needing a full-stack, scalable application with integrations.",
     features: [
       "Custom UI/UX Design System in Figma",
       "Full-Stack Web or Mobile App",
@@ -35,7 +42,7 @@ const plans = [
       "Database & REST / GraphQL API Setup",
       "Payment Gateway Integration (Stripe/Razorpay)",
       "SEO & Core Web Vitals Hardening",
-      "30 Days Priority SLA Support"
+      "30 Days Priority SLA Support",
     ],
   },
   {
@@ -43,7 +50,8 @@ const plans = [
     price: "INR 99,999+",
     timeline: "Custom Agile Sprints",
     popular: false,
-    description: "Mission-critical enterprise software, AI pipelines, and dedicated engineering pods.",
+    description:
+      "Mission-critical enterprise software, AI pipelines, and dedicated engineering pods.",
     features: [
       "Dedicated Full-Time Senior Engineers",
       "Custom Microservices & Cloud Infrastructure",
@@ -51,7 +59,7 @@ const plans = [
       "Enterprise Security & OWASP Compliance",
       "Continuous CI/CD Pipeline & Dockerization",
       "Dedicated Slack Channel & Weekly Demos",
-      "24/7 SLA & Ongoing Maintenance"
+      "24/7 SLA & Ongoing Maintenance",
     ],
   },
 ];
@@ -59,153 +67,193 @@ const plans = [
 const faqs = [
   {
     q: "How does the milestone payment structure work?",
-    a: "We work on transparent, milestone-based payments (typically 30% kickoff, 40% design & development milestone, and 30% upon final acceptance and production deployment). No hidden fees ever."
+    a: "We work on transparent, milestone-based payments (typically 30% kickoff, 40% design & development milestone, and 30% upon final acceptance and production deployment). No hidden fees ever.",
   },
   {
     q: "Do I retain 100% ownership of the code and assets?",
-    a: "Absolutely. Once the final invoice is cleared, all intellectual property, Figma design files, source code repositories, and deployment keys are 100% transferred to you."
+    a: "Absolutely. Once the final invoice is cleared, all intellectual property, Figma design files, source code repositories, and deployment keys are 100% transferred to you.",
   },
   {
     q: "Can we sign a Non-Disclosure Agreement (NDA) first?",
-    a: "Yes! We treat confidentiality with utmost seriousness. We are happy to sign your standard mutual NDA or provide our own prior to any technical briefing."
+    a: "Yes! We treat confidentiality with utmost seriousness. We are happy to sign your standard mutual NDA or provide our own prior to any technical briefing.",
   },
   {
     q: "What post-launch support and warranty is included?",
-    a: "Every engagement includes complimentary post-launch bug fixing and monitoring (14 to 30 days depending on tier). We also offer flexible retainer packages for continuous feature development."
-  }
+    a: "Every engagement includes complimentary post-launch bug fixing and monitoring (14 to 30 days depending on tier). We also offer flexible retainer packages for continuous feature development.",
+  },
 ];
 
 const Pricing = () => {
   const containerRef = useRef<HTMLElement>(null);
-  const cardsRef = useRef<HTMLDivElement[]>([]);
+  const gridRef = useRef<HTMLDivElement>(null);
   const scrollToSection = useScrollToSection();
   const [openFaq, setOpenFaq] = useState<number | null>(0);
 
-  useGSAP(() => {
-    gsap.from(cardsRef.current, {
-      scrollTrigger: {
-        trigger: containerRef.current,
-        start: "top 95%",
-        once: true,
-      },
-      y: 25,
-      opacity: 0,
-      duration: 0.6,
-      stagger: 0.08,
-      ease: "power2.out",
-      clearProps: "all",
-    });
-  }, { scope: containerRef });
+  useGSAP(
+    () => {
+      if (gridRef.current) {
+        gsap.from(gridRef.current.children, {
+          scrollTrigger: {
+            trigger: gridRef.current,
+            start: "top 88%",
+            once: true,
+          },
+          y: 38,
+          scale: 0.96,
+          opacity: 0,
+          duration: 0.72,
+          stagger: 0.1,
+          ease: "power3.out",
+          clearProps: "transform,opacity",
+        });
+      }
+    },
+    { scope: containerRef }
+  );
 
   return (
-    <section id="pricing" ref={containerRef} className="py-20 sm:py-28 px-4 sm:px-6 lg:px-20 mx-auto max-w-7xl relative overflow-hidden">
+    <section
+      id="pricing"
+      ref={containerRef}
+      className="py-20 sm:py-28 px-4 sm:px-6 lg:px-20 mx-auto max-w-7xl relative overflow-hidden"
+    >
       <SectionHeading
         subtitle="Transparent Investment"
-        title="Predictable Pricing. Zero Surprises."
+        title={
+          <>
+            Predictable Pricing.{" "}
+            <span className="gradient-text-primary">Zero Surprises.</span>
+          </>
+        }
         description="Choose the right package for your current phase. Need something unique? We tailor solutions to your exact scope."
       />
 
       {/* Pricing Cards Grid */}
-      <div className="grid md:grid-cols-3 gap-8 items-stretch mb-24">
+      <div ref={gridRef} className="grid md:grid-cols-3 gap-8 items-stretch mb-24">
         {plans.map((plan, index) => (
           <div
             key={index}
-            ref={(el) => { if (el) cardsRef.current[index] = el; }}
-            className={`relative rounded-3xl p-8 sm:p-9 flex flex-col justify-between transition-all duration-300 ${
-              plan.popular
-                ? "bg-[#0c1222] border-2 border-sky-500 shadow-[0_0_50px_rgba(14,165,233,0.2)] md:-translate-y-3 z-10"
-                : "bg-[#090d18] border border-white/[0.08] hover:border-white/20"
+            className={`relative rounded-3xl ${
+              plan.popular ? "md:-translate-y-3 z-10" : ""
             }`}
           >
             {plan.popular && (
-              <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-gradient-to-r from-sky-400 to-indigo-500 text-black text-xs font-black uppercase tracking-wider py-1.5 px-4 rounded-full shadow-lg flex items-center gap-1.5">
+              <div className="absolute -top-4 left-1/2 -translate-x-1/2 z-20 bg-gradient-to-r from-cyan-400 via-blue-500 to-indigo-500 text-white text-[11px] font-extrabold uppercase tracking-wider py-1.5 px-4 rounded-full shadow-[0_0_24px_rgba(34,211,238,0.45)] flex items-center gap-1.5 whitespace-nowrap">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Most Popular</span>
               </div>
             )}
 
-            <div>
-              {/* Header */}
-              <div className="mb-6">
-                <h4 className="text-xl font-bold text-white mb-1.5">{plan.name}</h4>
-                <p className="text-xs text-neutral-400 leading-relaxed min-h-[36px]">{plan.description}</p>
-              </div>
-
-              {/* Price & Timeline */}
-              <div className="mb-8 pb-6 border-b border-white/[0.06]">
-                <div className="text-3xl sm:text-4xl font-black text-white tracking-tight">
-                  {plan.price}
-                </div>
-                <div className="text-xs font-mono text-sky-400 mt-1 flex items-center gap-1.5">
-                  <Zap className="w-3.5 h-3.5" />
-                  <span>{plan.timeline}</span>
-                </div>
-              </div>
-
-              {/* Feature Checklist */}
-              <div className="space-y-3 mb-8">
-                <div className="text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2">
-                  What's included:
-                </div>
-                {plan.features.map((feature, i) => (
-                  <div key={i} className="flex items-start gap-3 text-xs sm:text-sm text-neutral-300 leading-snug">
-                    <Check className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
-                    <span>{feature}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Action CTA Button */}
-            <Button
-              onClick={() => scrollToSection("contact")}
-              className={`w-full py-3.5 text-sm font-bold rounded-xl ${
-                plan.popular ? "shadow-lg shadow-sky-500/25" : ""
+            <SpotlightCard
+              tilt
+              maxTilt={3.5}
+              spotColor={
+                plan.popular
+                  ? "rgba(34, 211, 238, 0.2)"
+                  : "rgba(99, 102, 241, 0.14)"
+              }
+              className={`h-full p-8 sm:p-9 flex flex-col justify-between ${
+                plan.popular
+                  ? "electric-border bg-[#070f20]/95 shadow-[0_0_60px_rgba(34,211,238,0.16)]"
+                  : ""
               }`}
-              variant={plan.popular ? "primary" : "secondary"}
             >
-              Get Started with {plan.name.split(" ")[0]}
-            </Button>
+              <div className="relative z-10">
+                {/* Header */}
+                <div className="mb-6">
+                  <h4 className="text-xl font-bold text-white mb-1.5">{plan.name}</h4>
+                  <p className="text-xs text-slate-400 leading-relaxed min-h-[36px]">
+                    {plan.description}
+                  </p>
+                </div>
+
+                {/* Price & Timeline */}
+                <div className="mb-8 pb-6 border-b border-white/[0.08]">
+                  <div className="text-3xl sm:text-4xl font-black text-white tracking-tight">
+                    {plan.price}
+                  </div>
+                  <div className="text-xs font-mono text-cyan-400 mt-1.5 flex items-center gap-1.5">
+                    <Zap className="w-3.5 h-3.5" />
+                    <span>{plan.timeline}</span>
+                  </div>
+                </div>
+
+                {/* Feature Checklist */}
+                <div className="space-y-3 mb-8">
+                  <div className="text-[11px] font-mono font-semibold uppercase tracking-widest text-slate-400 mb-2">
+                    What's included:
+                  </div>
+                  {plan.features.map((feature, i) => (
+                    <div
+                      key={i}
+                      className="flex items-start gap-3 text-xs sm:text-sm text-slate-200 leading-snug"
+                    >
+                      <Check className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
+                      <span>{feature}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Action CTA Button */}
+              <div className="relative z-10">
+                <MagneticWrapper className="w-full" strength={0.18}>
+                  <Button
+                    onClick={() => scrollToSection("contact")}
+                    className="w-full py-3.5 text-sm font-bold rounded-xl"
+                    variant={plan.popular ? "primary" : "secondary"}
+                  >
+                    Get Started with {plan.name.split(" ")[0]}
+                  </Button>
+                </MagneticWrapper>
+              </div>
+            </SpotlightCard>
           </div>
         ))}
       </div>
 
-      {/* Frequently Asked Questions */}
+      {/* Smooth Animated FAQ Accordion */}
       <div className="max-w-3xl mx-auto">
         <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/10 text-xs font-semibold text-neutral-300 mb-3">
-            <HelpCircle className="w-3.5 h-3.5 text-sky-400" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-cyan-500/10 border border-cyan-400/25 text-xs font-semibold text-cyan-300 mb-3">
+            <HelpCircle className="w-3.5 h-3.5 text-cyan-400" />
             Got Questions?
           </div>
           <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
-            Frequently Asked Questions
+            Frequently Asked <span className="gradient-text-primary">Questions</span>
           </h3>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-3.5">
           {faqs.map((faq, idx) => {
             const isOpen = openFaq === idx;
             return (
               <div
                 key={idx}
-                className="rounded-2xl border border-white/[0.08] bg-[#090d18] overflow-hidden transition-colors hover:border-white/15"
+                className={`rounded-2xl border bg-[#090e1c]/90 backdrop-blur-xl transition-all duration-300 ${
+                  isOpen
+                    ? "border-cyan-400/35 shadow-[0_0_24px_rgba(34,211,238,0.1)]"
+                    : "border-white/[0.08] hover:border-white/20"
+                }`}
               >
                 <button
                   onClick={() => setOpenFaq(isOpen ? null : idx)}
-                  className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 font-semibold text-white text-sm sm:text-base focus:outline-none"
+                  className="w-full p-5 sm:p-6 text-left flex items-center justify-between gap-4 font-semibold text-white text-sm sm:text-base focus:outline-none cursor-pointer"
                 >
                   <span>{faq.q}</span>
                   <ChevronDown
-                    className={`w-5 h-5 text-neutral-400 transition-transform duration-300 shrink-0 ${
-                      isOpen ? "rotate-180 text-sky-400" : ""
+                    className={`w-5 h-5 text-slate-400 transition-transform duration-300 shrink-0 ${
+                      isOpen ? "rotate-180 text-cyan-400" : ""
                     }`}
                   />
                 </button>
-                {isOpen && (
-                  <div className="px-5 sm:px-6 pb-6 text-xs sm:text-sm text-neutral-400 leading-relaxed border-t border-white/[0.04] pt-4">
-                    {faq.a}
+                <div className="accordion-grid" data-open={isOpen}>
+                  <div className="accordion-inner">
+                    <div className="px-5 sm:px-6 pb-6 text-xs sm:text-sm text-slate-300/90 leading-relaxed border-t border-white/[0.06] pt-4">
+                      {faq.a}
+                    </div>
                   </div>
-                )}
+                </div>
               </div>
             );
           })}

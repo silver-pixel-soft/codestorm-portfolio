@@ -5,8 +5,14 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { useNavigate } from "react-router-dom";
 import { CustomCursor } from "../../components/ui/CustomCursor";
+import { useSEO } from "../../hooks/useSEO";
 
 const TermsOfService = () => {
+  useSEO({
+    title: "Terms of Service | CodeStorm",
+    description: "Review the terms of service governing your use of CodeStorm's website and software engineering services.",
+    canonicalPath: "/terms-of-service",
+  });
   const containerRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
@@ -54,13 +60,13 @@ const TermsOfService = () => {
               <div className="relative flex h-8 w-8 items-center justify-center">
                 <div className="absolute inset-0 bg-sky-500/20 rounded-full blur-sm opacity-60 group-hover:opacity-100 transition-opacity" />
                 <img
-                  src="/SPS.png"
-                  alt="Silver Pixel Soft Logo"
+                  src="/codestorm-logo.png"
+                  alt="CodeStorm Logo"
                   className="relative h-8 w-8 object-contain drop-shadow-[0_0_10px_rgba(56,189,248,0.45)] transition-transform group-hover:scale-110"
                 />
               </div>
               <span className="text-sm font-bold text-white group-hover:text-sky-300 transition-colors hidden sm:inline-block">
-                Silver Pixel Soft
+                CodeStorm
               </span>
             </div>
           </div>
@@ -81,7 +87,7 @@ const TermsOfService = () => {
             <section>
               <h2 className="text-2xl font-bold mb-4 text-white">1. Agreement to Terms</h2>
               <p>
-                These Terms of Service constitute a legally binding agreement made between you, whether personally or on behalf of an entity ("you") and Silver Pixel Soft ("we," "us" or "our"), concerning your access to and use of our website as well as any other media form, media channel, mobile website or mobile application related, linked, or otherwise connected thereto.
+                These Terms of Service constitute a legally binding agreement made between you, whether personally or on behalf of an entity ("you") and CodeStorm ("we," "us" or "our"), concerning your access to and use of our website as well as any other media form, media channel, mobile website or mobile application related, linked, or otherwise connected thereto.
               </p>
             </section>
 

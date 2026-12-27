@@ -8,10 +8,19 @@ import { useGSAP } from "@gsap/react";
 import { CustomCursor } from "./components/ui/CustomCursor.tsx";
 import { AIAssistant } from "./components/ui/AIAssistant.tsx";
 import { Preloader } from "./components/ui/Preloader.tsx";
+import { StormCanvas } from "./components/ui/StormCanvas.tsx";
+import { ScrollProgress } from "./components/ui/ScrollProgress.tsx";
+import { useSEO } from "./hooks/useSEO.ts";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 const App = () => {
+  useSEO({
+    title: "CodeStorm | Next-Gen Web, Mobile & AI Software Agency",
+    description:
+      "CodeStorm is a digital engineering agency in Ranchi, India crafting fast React & Next.js web apps, mobile apps, AI agents, UI/UX design systems, and scalable enterprise software.",
+    canonicalPath: "/",
+  });
   const lenisRef = useRef<Lenis | null>(null);
   const [isLoading, setIsLoading] = useState(() => {
     try {
@@ -68,7 +77,7 @@ const App = () => {
   }, []);
 
   return (
-    <div className="relative min-h-screen bg-[#030712] text-white w-full max-w-[100vw] overflow-x-hidden">
+    <div className="relative min-h-screen bg-[#040711] text-white w-full max-w-[100vw] overflow-x-hidden">
       {isLoading && (
         <Preloader
           onComplete={() => {
@@ -79,12 +88,17 @@ const App = () => {
           }}
         />
       )}
+      <StormCanvas />
+      <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-[1] storm-noise opacity-80" />
+      <ScrollProgress />
       <CustomCursor />
       <Header />
-      <main className="w-full max-w-[100vw] overflow-x-hidden">
+      <main className="relative z-10 w-full max-w-[100vw] overflow-x-hidden">
         <Home />
       </main>
-      <Footer />
+      <div className="relative z-10">
+        <Footer />
+      </div>
       <AIAssistant />
     </div>
   );

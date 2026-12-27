@@ -7,6 +7,7 @@ import {
   isAdminAuthenticated,
   setAdminAuthenticated,
 } from "./adminData";
+import { useSEO } from "../../hooks/useSEO";
 
 interface AdminControllerProps {
   defaultView?: "login" | "forget-password" | "dashboard";
@@ -15,6 +16,13 @@ interface AdminControllerProps {
 const AdminController: React.FC<AdminControllerProps> = ({ defaultView }) => {
   const location = useLocation();
   const navigate = useNavigate();
+
+  useSEO({
+    title: "Admin Portal | CodeStorm",
+    description: "Private administration portal for CodeStorm.",
+    canonicalPath: location.pathname,
+    noindex: true,
+  });
 
   // Determine initial view based on URL path or prop
   const getInitialView = (): "login" | "forget-password" | "dashboard" => {

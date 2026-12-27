@@ -106,7 +106,7 @@ export const ReviewWall: React.FC<ReviewWallProps> = ({
   };
 
   const handleShare = (r: ReviewItem) => {
-    const textToCopy = `"${r.quote}" — ${r.author}, ${r.role} at ${r.company} (Silver Pixel Soft Client Review)`;
+    const textToCopy = `"${r.quote}" — ${r.author}, ${r.role} at ${r.company} (CodeStorm Client Review)`;
     navigator.clipboard.writeText(textToCopy);
     setCopiedId(r.id);
     setTimeout(() => {
@@ -311,7 +311,7 @@ export const ReviewWall: React.FC<ReviewWallProps> = ({
           <Quote className="w-12 h-12 text-slate-600 mx-auto" />
           <h4 className="text-xl font-bold text-white">No Reviews Yet</h4>
           <p className="text-sm text-slate-400 max-w-md mx-auto">
-            Be the first client to submit a verified testimonial and share your experience working with Silver Pixel Soft.
+            Be the first client to submit a verified testimonial and share your experience working with CodeStorm.
           </p>
           <div className="pt-2">
             <button
@@ -520,7 +520,7 @@ export const ReviewWall: React.FC<ReviewWallProps> = ({
         <div className="relative z-10 max-w-2xl mx-auto space-y-4">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-cyan-400/10 border border-cyan-400/20 text-cyan-300 text-xs font-mono font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
-            PARTNERED WITH SILVER PIXEL SOFT?
+            PARTNERED WITH CODESTORM?
           </span>
           <h3 className="text-2xl sm:text-3xl font-extrabold text-white">
             Have you completed a sprint with us?
