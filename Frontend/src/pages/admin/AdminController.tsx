@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import Login from "./pages/Login";
-import ForgetPassword from "./pages/ForgetPassword";
 import Dashboard from "./pages/Dashboard";
 import ForcePasswordChange from "./pages/ForcePasswordChange";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
@@ -10,7 +9,7 @@ import { adminLogout, checkAdminSession } from "../../features/admin/admin.slice
 import { useSEO } from "../../hooks/useSEO";
 
 interface AdminControllerProps {
-  defaultView?: "login" | "forget-password" | "dashboard";
+  defaultView?: "login" | "dashboard";
 }
 
 const AdminController: React.FC<AdminControllerProps> = ({ defaultView }) => {
@@ -26,21 +25,12 @@ const AdminController: React.FC<AdminControllerProps> = ({ defaultView }) => {
     noindex: true,
   });
 
-  const getInitialView = (): "login" | "forget-password" | "dashboard" => {
+  const getInitialView = (): "login" | "dashboard" => {
     if (defaultView) return defaultView;
-    const path = location.pathname.toLowerCase();
-    if (path.includes("forget-password") || path.includes("forgot-password")) {
-      return "forget-password";
-    }
-    if (path.includes("dashboard")) {
-      return "dashboard";
-    }
-    return "login";
+    return location.pathname.toLowerCase().includes("dashboard") ? "dashboard" : "login";
   };
 
-  const [currentView, setCurrentView] = useState<"login" | "forget-password" | "dashboard">(
-    getInitialView
-  );
+  const [currentView, setCurrentView] = useState<"login" | "dashboard">(getInitialView);
 
   // Verify existing HTTP-only cookie / JWT session against Backend on mount
   useEffect(() => {
@@ -50,10 +40,6 @@ const AdminController: React.FC<AdminControllerProps> = ({ defaultView }) => {
   // Keep view synced with URL & real auth state
   useEffect(() => {
     const path = location.pathname.toLowerCase();
-    if (path.includes("forget-password") || path.includes("forgot-password")) {
-      setCurrentView("forget-password");
-      return;
-    }
     if (isAuthenticated) {
       if (path.includes("login") || path === "/admin" || path === "/admin/") {
         navigate("/admin/dashboard", { replace: true });
@@ -86,17 +72,7 @@ const AdminController: React.FC<AdminControllerProps> = ({ defaultView }) => {
     navigate("/admin/login", { replace: true });
   };
 
-  const handleBackToLogin = () => {
-    setCurrentView("login");
-    navigate("/admin/login");
-  };
-
-  const handleForgotPassword = () => {
-    setCurrentView("forget-password");
-    navigate("/admin/forget-password");
-  };
-
-  // Show sleek auth verification loader until backend responds
+  // Auth verification splash
   if (!authChecked) {
     return (
       <div className="admin-cursor min-h-screen bg-[#040711] text-white flex flex-col items-center justify-center gap-4">
@@ -118,12 +94,11 @@ const AdminController: React.FC<AdminControllerProps> = ({ defaultView }) => {
 
   return (
     <div className="admin-cursor w-full min-h-screen bg-[#040711]">
-      {currentView === "forget-password" && (
-        <ForgetPassword onBackToLogin={handleBackToLogin} />
-      )}
-
-      {currentView === "dashboard" && isAuthenticated && (
-        admin?.needsOnboarding || admin?.mustChangePassword || !admin?.name || !admin?.profileCompleted ? (
+      {currentView === "dashboard" && isAuthenticated ? (
+        admin?.needsOnboarding ||
+        admin?.mustChangePassword ||
+        !admin?.name ||
+        !admin?.profileCompleted ? (
           <ForcePasswordChange
             onSuccess={() => {
               setCurrentView("dashboard");
@@ -134,13 +109,8 @@ const AdminController: React.FC<AdminControllerProps> = ({ defaultView }) => {
         ) : (
           <Dashboard onLogout={handleLogout} />
         )
-      )}
-
-      {((currentView === "login") || (currentView === "dashboard" && !isAuthenticated)) && (
-        <Login
-          onLoginSuccess={handleLoginSuccess}
-          onForgotPassword={handleForgotPassword}
-        />
+      ) : (
+        <Login onLoginSuccess={handleLoginSuccess} />
       )}
     </div>
   );

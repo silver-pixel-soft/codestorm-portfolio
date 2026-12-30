@@ -49,10 +49,6 @@ const router = createBrowserRouter([
     element: <AdminController defaultView="login" />,
   },
   {
-    path: '/admin/forget-password',
-    element: <AdminController defaultView="forget-password" />,
-  },
-  {
     path: '/admin/dashboard',
     element: <AdminController defaultView="dashboard" />,
   },
