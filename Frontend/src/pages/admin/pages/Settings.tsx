@@ -6,6 +6,8 @@ import {
   Save,
   CheckCircle2,
   Mail,
+  Phone,
+  Globe,
   User,
   Lock,
   AlertCircle,
@@ -15,6 +17,7 @@ import {
   Pencil,
   X,
 } from "lucide-react";
+import { GithubIcon } from "../../../components/ui/Icons";
 import {
   getAgencyPreferences,
   saveAgencyPreferences,
@@ -43,6 +46,9 @@ export const Settings: React.FC = () => {
   const [name, setName] = useState(admin?.name || "");
   const [email, setEmail] = useState(admin?.email || "");
   const [role, setRole] = useState(admin?.role || "");
+  const [phone, setPhone] = useState(admin?.phone || "");
+  const [portfolio, setPortfolio] = useState(admin?.portfolio || "");
+  const [github, setGithub] = useState(admin?.github || "");
 
   // Own password form (Slot 1 ONLY)
   const [currentPassword, setCurrentPassword] = useState("");
@@ -53,6 +59,9 @@ export const Settings: React.FC = () => {
   const [newAdminName, setNewAdminName] = useState("");
   const [newAdminEmail, setNewAdminEmail] = useState("");
   const [newAdminRole, setNewAdminRole] = useState("");
+  const [newAdminPhone, setNewAdminPhone] = useState("");
+  const [newAdminPortfolio, setNewAdminPortfolio] = useState("");
+  const [newAdminGithub, setNewAdminGithub] = useState("");
   const [newAdminPassword, setNewAdminPassword] = useState("");
 
   // Edit team admin modal (Slot 1 ONLY)
@@ -60,6 +69,9 @@ export const Settings: React.FC = () => {
   const [editName, setEditName] = useState("");
   const [editEmail, setEditEmail] = useState("");
   const [editRole, setEditRole] = useState("");
+  const [editPhone, setEditPhone] = useState("");
+  const [editPortfolio, setEditPortfolio] = useState("");
+  const [editGithub, setEditGithub] = useState("");
   const [editPassword, setEditPassword] = useState("");
 
   useEffect(() => {
@@ -67,6 +79,9 @@ export const Settings: React.FC = () => {
       setName(admin.name);
       setEmail(admin.email);
       setRole(admin.role);
+      setPhone(admin.phone || "");
+      setPortfolio(admin.portfolio || "");
+      setGithub(admin.github || "");
     }
   }, [admin]);
 
@@ -82,7 +97,14 @@ export const Settings: React.FC = () => {
       return;
     }
     const res = await dispatch(
-      updateAdminProfile({ name: name.trim(), email: email.trim(), role: role.trim() })
+      updateAdminProfile({
+        name: name.trim(),
+        email: email.trim(),
+        role: role.trim(),
+        phone: phone.trim(),
+        portfolio: portfolio.trim(),
+        github: github.trim(),
+      })
     );
     if (updateAdminProfile.fulfilled.match(res)) {
       showToast("Profile updated in MongoDB!");
@@ -140,6 +162,9 @@ export const Settings: React.FC = () => {
         name: newAdminName.trim() || undefined,
         email: newAdminEmail.trim(),
         role: newAdminRole.trim() || undefined,
+        phone: newAdminPhone.trim() || undefined,
+        portfolio: newAdminPortfolio.trim() || undefined,
+        github: newAdminGithub.trim() || undefined,
         password: newAdminPassword,
       })
     );
@@ -147,6 +172,9 @@ export const Settings: React.FC = () => {
       setNewAdminName("");
       setNewAdminEmail("");
       setNewAdminRole("");
+      setNewAdminPhone("");
+      setNewAdminPortfolio("");
+      setNewAdminGithub("");
       setNewAdminPassword("");
       showToast("Admin added! They will complete their details on first login.");
     } else {
@@ -159,6 +187,9 @@ export const Settings: React.FC = () => {
     setEditName(member.name || "");
     setEditEmail(member.email || "");
     setEditRole(member.role || "");
+    setEditPhone(member.phone || "");
+    setEditPortfolio(member.portfolio || "");
+    setEditGithub(member.github || "");
     setEditPassword("");
   };
 
@@ -175,6 +206,9 @@ export const Settings: React.FC = () => {
         name: editName.trim(),
         email: editEmail.trim(),
         role: editRole.trim(),
+        phone: editPhone.trim(),
+        portfolio: editPortfolio.trim(),
+        github: editGithub.trim(),
         newPassword: editPassword || undefined,
       })
     );
@@ -324,6 +358,38 @@ export const Settings: React.FC = () => {
                         <Mail className="w-3 h-3 shrink-0" />
                         {member.email}
                       </p>
+                      {member.phone && (
+                        <p className="text-[11px] font-mono text-slate-400 flex items-center gap-1 truncate">
+                          <Phone className="w-3 h-3 shrink-0 text-emerald-400/80" />
+                          {member.phone}
+                        </p>
+                      )}
+                      {(member.portfolio || member.github) && (
+                        <div className="flex flex-wrap items-center gap-2 pt-1">
+                          {member.portfolio && (
+                            <a
+                              href={member.portfolio}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-[10px] font-mono text-cyan-300 hover:text-cyan-200 underline underline-offset-2"
+                            >
+                              <Globe className="w-3 h-3" />
+                              Portfolio
+                            </a>
+                          )}
+                          {member.github && (
+                            <a
+                              href={member.github}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 text-[10px] font-mono text-indigo-300 hover:text-indigo-200 underline underline-offset-2"
+                            >
+                              <GithubIcon className="w-3 h-3" />
+                              GitHub
+                            </a>
+                          )}
+                        </div>
+                      )}
                       <p className="text-[10px] font-mono text-slate-500 flex items-center gap-1">
                         <Clock className="w-3 h-3 shrink-0" />
                         Last login: {formatLastLogin(member.lastLoginAt)}
@@ -416,6 +482,27 @@ export const Settings: React.FC = () => {
                   required
                   className="px-3.5 py-2.5 rounded-xl bg-[#050811] border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-400"
                 />
+                <input
+                  type="tel"
+                  placeholder="Contact No. (optional)"
+                  value={newAdminPhone}
+                  onChange={(e) => setNewAdminPhone(e.target.value)}
+                  className="px-3.5 py-2.5 rounded-xl bg-[#050811] border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-400"
+                />
+                <input
+                  type="text"
+                  placeholder="Portfolio URL (optional)"
+                  value={newAdminPortfolio}
+                  onChange={(e) => setNewAdminPortfolio(e.target.value)}
+                  className="px-3.5 py-2.5 rounded-xl bg-[#050811] border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-400"
+                />
+                <input
+                  type="text"
+                  placeholder="GitHub URL (optional)"
+                  value={newAdminGithub}
+                  onChange={(e) => setNewAdminGithub(e.target.value)}
+                  className="px-3.5 py-2.5 rounded-xl bg-[#050811] border border-white/10 text-xs text-white sm:col-span-2 lg:col-span-2 focus:outline-none focus:border-cyan-400"
+                />
               </div>
               <button
                 type="submit"
@@ -468,7 +555,7 @@ export const Settings: React.FC = () => {
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#050811] border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-400"
               />
             </div>
-            <div className="sm:col-span-2">
+            <div>
               <label className="block text-xs font-semibold text-slate-300 mb-1.5">
                 Email Address
               </label>
@@ -477,6 +564,42 @@ export const Settings: React.FC = () => {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#050811] border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-400"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                Contact Number
+              </label>
+              <input
+                type="tel"
+                placeholder="e.g. +91 9876543210"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#050811] border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-400"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                Portfolio URL
+              </label>
+              <input
+                type="text"
+                placeholder="https://yourportfolio.com"
+                value={portfolio}
+                onChange={(e) => setPortfolio(e.target.value)}
+                className="w-full px-3.5 py-2.5 rounded-xl bg-[#050811] border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-400"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-300 mb-1.5">
+                GitHub URL
+              </label>
+              <input
+                type="text"
+                placeholder="https://github.com/username"
+                value={github}
+                onChange={(e) => setGithub(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl bg-[#050811] border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-400"
               />
             </div>
@@ -676,6 +799,38 @@ export const Settings: React.FC = () => {
                   onChange={(e) => setEditRole(e.target.value)}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-[#050811] border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-400"
                 />
+              </div>
+              <div>
+                <label className="block text-xs font-semibold text-slate-300 mb-1">Contact Number</label>
+                <input
+                  type="tel"
+                  placeholder="+91 9876543210"
+                  value={editPhone}
+                  onChange={(e) => setEditPhone(e.target.value)}
+                  className="w-full px-3.5 py-2.5 rounded-xl bg-[#050811] border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-400"
+                />
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">Portfolio URL</label>
+                  <input
+                    type="text"
+                    placeholder="https://..."
+                    value={editPortfolio}
+                    onChange={(e) => setEditPortfolio(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#050811] border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-slate-300 mb-1">GitHub URL</label>
+                  <input
+                    type="text"
+                    placeholder="github.com/..."
+                    value={editGithub}
+                    onChange={(e) => setEditGithub(e.target.value)}
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-[#050811] border border-white/10 text-xs text-white focus:outline-none focus:border-cyan-400"
+                  />
+                </div>
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-300 mb-1">

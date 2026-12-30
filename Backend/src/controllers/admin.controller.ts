@@ -7,11 +7,13 @@ import { Admin } from "../models/admin.model.ts";
 import { Enquary, type EnquiryStatus } from "../models/enquari.model.ts";
 import { Review } from "../models/review.model.ts";
 import { sendAcceptanceEmail, sendStatusUpdateEmail } from "../utils/enquariMail.ts";
+import { invalidateTeamCache } from "./ai.controller.ts";
 import { type AdminRequest } from "../middlewares/adminAuth.middleware.ts";
 import {
   generateAdminTokens,
   getCookieOptions,
   getSafeAdminTeamFromDB,
+  normalizeOptionalUrl,
   sanitizeAdminDoc,
   verifyAccessToken,
   verifyRefreshToken,
@@ -55,7 +57,7 @@ const setupFirstAdmin = asyncHandler(async (req: Request, res: Response) => {
     throw new ApiError(403, "Initial setup is already complete. Please sign in.");
   }
 
-  const { name, email, password, role } = req.body || {};
+  const { name, email, password, role, phone, portfolio, github } = req.body || {};
   if (!name || !email || !password) {
     throw new ApiError(400, "Name, email, and password are required.");
   }
@@ -67,12 +69,16 @@ const setupFirstAdmin = asyncHandler(async (req: Request, res: Response) => {
     slot: 1,
     name: String(name).trim(),
     email: String(email).trim().toLowerCase(),
+    phone: phone ? String(phone).trim() : "",
+    portfolio: normalizeOptionalUrl(portfolio),
+    github: normalizeOptionalUrl(github),
     password,
     role: role ? String(role).trim() : "Principal Director",
     profileCompleted: true,
     mustChangePassword: false,
     lastLoginAt: new Date(),
   });
+  invalidateTeamCache();
 
   const safeAdmin = sanitizeAdminDoc(adminDoc);
   const { accessToken, refreshToken } = generateAdminTokens(safeAdmin);
@@ -100,7 +106,7 @@ const addTeamAdmin = asyncHandler(async (req: AdminRequest, res: Response) => {
     throw new ApiError(400, "Maximum limit of 4 admin accounts reached.");
   }
 
-  const { name, email, password, role } = req.body || {};
+  const { name, email, password, role, phone, portfolio, github } = req.body || {};
   if (!email || !password) {
     throw new ApiError(400, "Email and temporary password are required.");
   }
@@ -120,11 +126,15 @@ const addTeamAdmin = asyncHandler(async (req: AdminRequest, res: Response) => {
     slot: nextSlot,
     name: name ? String(name).trim() : "",
     email: normalizedEmail,
+    phone: phone ? String(phone).trim() : "",
+    portfolio: normalizeOptionalUrl(portfolio),
+    github: normalizeOptionalUrl(github),
     password,
     role: role ? String(role).trim() : "",
     profileCompleted: false,
     mustChangePassword: true,
   });
+  invalidateTeamCache();
 
   const teamAdmins = await getSafeAdminTeamFromDB();
   return res
@@ -138,7 +148,7 @@ const completeOnboarding = asyncHandler(async (req: AdminRequest, res: Response)
     throw new ApiError(401, "Unauthorized.");
   }
 
-  const { name, role, currentPassword, newPassword } = req.body || {};
+  const { name, role, phone, portfolio, github, currentPassword, newPassword } = req.body || {};
   if (!name || !String(name).trim()) {
     throw new ApiError(400, "Full name is required.");
   }
@@ -167,10 +177,14 @@ const completeOnboarding = asyncHandler(async (req: AdminRequest, res: Response)
 
   adminDoc.name = String(name).trim();
   adminDoc.role = String(role).trim();
+  if (phone !== undefined) adminDoc.phone = String(phone).trim();
+  if (portfolio !== undefined) adminDoc.portfolio = normalizeOptionalUrl(portfolio);
+  if (github !== undefined) adminDoc.github = normalizeOptionalUrl(github);
   adminDoc.password = newPassword; // pre-save hook bcrypt-hashes automatically
   adminDoc.profileCompleted = true;
   adminDoc.mustChangePassword = false;
   await adminDoc.save();
+  invalidateTeamCache();
 
   const safeAdmin = sanitizeAdminDoc(adminDoc);
   const teamAdmins = await getSafeAdminTeamFromDB();
@@ -196,10 +210,13 @@ const updateTeamAdmin = asyncHandler(async (req: AdminRequest, res: Response) =>
     throw new ApiError(404, "Admin account not found.");
   }
 
-  const { name, email, role, newPassword } = req.body || {};
+  const { name, email, role, phone, portfolio, github, newPassword } = req.body || {};
 
   if (typeof name === "string") target.name = name.trim();
   if (typeof role === "string") target.role = role.trim();
+  if (typeof phone === "string") target.phone = phone.trim();
+  if (typeof portfolio === "string") target.portfolio = normalizeOptionalUrl(portfolio);
+  if (typeof github === "string") target.github = normalizeOptionalUrl(github);
 
   if (typeof email === "string" && email.trim()) {
     const normalized = email.trim().toLowerCase();
@@ -220,6 +237,7 @@ const updateTeamAdmin = asyncHandler(async (req: AdminRequest, res: Response) =>
   }
 
   await target.save();
+  invalidateTeamCache();
 
   const teamAdmins = await getSafeAdminTeamFromDB();
   const updatedCurrent =
@@ -253,6 +271,7 @@ const removeTeamAdmin = asyncHandler(async (req: AdminRequest, res: Response) =>
   }
 
   await Admin.findByIdAndDelete(id);
+  invalidateTeamCache();
 
   const teamAdmins = await getSafeAdminTeamFromDB();
   return res
@@ -417,7 +436,7 @@ const updateAdminProfile = asyncHandler(async (req: AdminRequest, res: Response)
     throw new ApiError(401, "Unauthorized.");
   }
 
-  const { name, email, role } = req.body || {};
+  const { name, email, role, phone, portfolio, github } = req.body || {};
   const adminDoc = await Admin.findById(req.admin.id);
   if (!adminDoc) {
     throw new ApiError(404, "Admin account not found.");
@@ -428,6 +447,15 @@ const updateAdminProfile = asyncHandler(async (req: AdminRequest, res: Response)
   }
   if (typeof role === "string" && role.trim()) {
     adminDoc.role = role.trim();
+  }
+  if (typeof phone === "string") {
+    adminDoc.phone = phone.trim();
+  }
+  if (typeof portfolio === "string") {
+    adminDoc.portfolio = normalizeOptionalUrl(portfolio);
+  }
+  if (typeof github === "string") {
+    adminDoc.github = normalizeOptionalUrl(github);
   }
   if (typeof email === "string" && email.trim()) {
     const normalized = email.trim().toLowerCase();
@@ -441,6 +469,7 @@ const updateAdminProfile = asyncHandler(async (req: AdminRequest, res: Response)
   }
 
   await adminDoc.save();
+  invalidateTeamCache();
   const safeAdmin = sanitizeAdminDoc(adminDoc);
   const teamAdmins = await getSafeAdminTeamFromDB();
 
@@ -725,6 +754,9 @@ const updateEnquiry = asyncHandler(async (req: AdminRequest, res: Response) => {
   const adminName = req.admin?.name || req.admin?.email || "CodeStorm Admin";
   const adminEmail = req.admin?.email || "";
   const adminRole = req.admin?.role || "Administrator";
+  const adminPhone = req.admin?.phone || "";
+  const adminPortfolio = req.admin?.portfolio || "";
+  const adminGithub = req.admin?.github || "";
 
   if (isTransitioningToAccepted) {
     emailSent = await sendAcceptanceEmail({
@@ -738,6 +770,9 @@ const updateEnquiry = asyncHandler(async (req: AdminRequest, res: Response) => {
       adminName,
       adminEmail,
       adminRole,
+      adminPhone,
+      adminPortfolio,
+      adminGithub,
     });
   } else if (
     (status === "in-discussion" || status === "rejected") &&
@@ -752,6 +787,9 @@ const updateEnquiry = asyncHandler(async (req: AdminRequest, res: Response) => {
       adminName,
       adminEmail,
       adminRole,
+      adminPhone,
+      adminPortfolio,
+      adminGithub,
     });
   }
 

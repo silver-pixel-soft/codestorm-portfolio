@@ -9,6 +9,9 @@ export interface AdminProfile {
   slot: number;
   name: string;
   email: string;
+  phone?: string;
+  portfolio?: string;
+  github?: string;
   role: string;
   profileCompleted?: boolean;
   mustChangePassword?: boolean;
@@ -179,7 +182,15 @@ export const checkAdminSetupStatus = createAsyncThunk<
 // Create very first admin when DB is empty
 export const setupFirstAdmin = createAsyncThunk<
   { admin: AdminProfile; accessToken: string; teamAdmins: AdminProfile[] },
-  { name: string; email: string; password: string; role?: string },
+  {
+    name: string;
+    email: string;
+    password: string;
+    role?: string;
+    phone?: string;
+    portfolio?: string;
+    github?: string;
+  },
   { rejectValue: string }
 >("admin/setupFirst", async (payload, { rejectWithValue }) => {
   try {
@@ -203,7 +214,15 @@ export const setupFirstAdmin = createAsyncThunk<
 // Add another admin account (max 4 total; name & role optional for first-login onboarding)
 export const addTeamAdmin = createAsyncThunk<
   AdminProfile[],
-  { name?: string; email: string; password: string; role?: string },
+  {
+    name?: string;
+    email: string;
+    password: string;
+    role?: string;
+    phone?: string;
+    portfolio?: string;
+    github?: string;
+  },
   { rejectValue: string }
 >("admin/addTeamAdmin", async (payload, { rejectWithValue }) => {
   try {
@@ -221,7 +240,16 @@ export const addTeamAdmin = createAsyncThunk<
 // Update another admin account (Slot 1 only)
 export const updateTeamAdmin = createAsyncThunk<
   { teamAdmins: AdminProfile[]; admin?: AdminProfile },
-  { id: string; name?: string; email?: string; role?: string; newPassword?: string },
+  {
+    id: string;
+    name?: string;
+    email?: string;
+    role?: string;
+    phone?: string;
+    portfolio?: string;
+    github?: string;
+    newPassword?: string;
+  },
   { rejectValue: string }
 >("admin/updateTeamAdmin", async ({ id, ...body }, { rejectWithValue }) => {
   try {
@@ -449,7 +477,14 @@ export const deleteAdminReview = createAsyncThunk<
 // Update current admin profile in MongoDB
 export const updateAdminProfile = createAsyncThunk<
   { admin: AdminProfile; teamAdmins: AdminProfile[] },
-  { name: string; email: string; role: string },
+  {
+    name: string;
+    email: string;
+    role: string;
+    phone?: string;
+    portfolio?: string;
+    github?: string;
+  },
   { rejectValue: string }
 >("admin/updateProfile", async (payload, { rejectWithValue }) => {
   try {
@@ -473,7 +508,15 @@ export const updateAdminProfile = createAsyncThunk<
 // Complete first-login onboarding (fill name, role & set permanent bcrypt-hashed password)
 export const completeAdminOnboarding = createAsyncThunk<
   { admin: AdminProfile; teamAdmins: AdminProfile[] },
-  { name: string; role: string; currentPassword: string; newPassword: string },
+  {
+    name: string;
+    role: string;
+    phone?: string;
+    portfolio?: string;
+    github?: string;
+    currentPassword: string;
+    newPassword: string;
+  },
   { rejectValue: string }
 >("admin/completeOnboarding", async (payload, { rejectWithValue }) => {
   try {

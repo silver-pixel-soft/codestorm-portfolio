@@ -21,6 +21,9 @@ interface AcceptanceEmailOptions {
   adminName: string;
   adminEmail: string;
   adminRole?: string;
+  adminPhone?: string;
+  adminPortfolio?: string;
+  adminGithub?: string;
 }
 
 interface StatusUpdateEmailOptions {
@@ -32,6 +35,9 @@ interface StatusUpdateEmailOptions {
   adminName: string;
   adminEmail: string;
   adminRole?: string;
+  adminPhone?: string;
+  adminPortfolio?: string;
+  adminGithub?: string;
 }
 
 const SITE_URL = "https://www.silverpixelsoft.com";
@@ -371,6 +377,9 @@ async function sendAcceptanceEmail({
   adminName,
   adminEmail,
   adminRole,
+  adminPhone,
+  adminPortfolio,
+  adminGithub,
 }: AcceptanceEmailOptions): Promise<boolean> {
   const safeClient = escapeHtml(clientFirstName);
   const safeService = escapeHtml(serviceNeeded);
@@ -379,6 +388,9 @@ async function sendAcceptanceEmail({
   const safeAdminName = escapeHtml(adminName || adminEmail);
   const safeAdminEmail = escapeHtml(adminEmail);
   const safeAdminRole = escapeHtml(adminRole || "Administrator");
+  const safeAdminPhone = adminPhone ? escapeHtml(adminPhone) : "";
+  const safeAdminPortfolio = adminPortfolio ? escapeHtml(adminPortfolio) : "";
+  const safeAdminGithub = adminGithub ? escapeHtml(adminGithub) : "";
 
   const subject = `Project Accepted by ${adminName || adminEmail} — ${serviceNeeded} | CodeStorm`;
 
@@ -399,8 +411,11 @@ async function sendAcceptanceEmail({
           </div>
           <div style="font-size:16px;font-weight:800;color:#0f172a;">${safeAdminName}</div>
           <div style="font-size:13px;color:#475569;margin-top:2px;">${safeAdminRole}</div>
-          <div style="font-size:13px;margin-top:6px;">
-            <a href="mailto:${safeAdminEmail}" style="color:#0284c7;text-decoration:none;font-weight:600;">${safeAdminEmail}</a>
+          <div style="font-size:13px;margin-top:8px;line-height:1.7;">
+            <div><strong style="color:#334155;">Email:</strong> <a href="mailto:${safeAdminEmail}" style="color:#0284c7;text-decoration:none;font-weight:600;">${safeAdminEmail}</a></div>
+            ${safeAdminPhone ? `<div><strong style="color:#334155;">Phone:</strong> <a href="tel:${safeAdminPhone.replace(/\s+/g, "")}" style="color:#0284c7;text-decoration:none;font-weight:600;">${safeAdminPhone}</a></div>` : ""}
+            ${safeAdminPortfolio ? `<div><strong style="color:#334155;">Portfolio:</strong> <a href="${safeAdminPortfolio}" target="_blank" style="color:#0284c7;text-decoration:none;font-weight:600;">${safeAdminPortfolio}</a></div>` : ""}
+            ${safeAdminGithub ? `<div><strong style="color:#334155;">GitHub:</strong> <a href="${safeAdminGithub}" target="_blank" style="color:#0284c7;text-decoration:none;font-weight:600;">${safeAdminGithub}</a></div>` : ""}
           </div>
         </td>
       </tr>
@@ -467,6 +482,9 @@ async function sendStatusUpdateEmail({
   adminName,
   adminEmail,
   adminRole,
+  adminPhone,
+  adminPortfolio,
+  adminGithub,
 }: StatusUpdateEmailOptions): Promise<boolean> {
   const safeClient = escapeHtml(clientFirstName);
   const safeService = escapeHtml(serviceNeeded);
@@ -474,6 +492,9 @@ async function sendStatusUpdateEmail({
   const safeAdminName = escapeHtml(adminName || adminEmail);
   const safeAdminEmail = escapeHtml(adminEmail);
   const safeAdminRole = escapeHtml(adminRole || "Administrator");
+  const safeAdminPhone = adminPhone ? escapeHtml(adminPhone) : "";
+  const safeAdminPortfolio = adminPortfolio ? escapeHtml(adminPortfolio) : "";
+  const safeAdminGithub = adminGithub ? escapeHtml(adminGithub) : "";
 
   const isDiscussion = status === "in-discussion";
   const subject = isDiscussion
@@ -494,9 +515,12 @@ async function sendStatusUpdateEmail({
 
     <table role="presentation" border="0" cellpadding="0" cellspacing="0" width="100%" style="background-color:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;margin-bottom:24px;">
       <tr>
-        <td style="padding:14px 18px;font-size:13px;color:#475569;">
+        <td style="padding:14px 18px;font-size:13px;color:#475569;line-height:1.7;">
           <strong style="color:#0f172a;">Reviewed by:</strong> ${safeAdminName} (${safeAdminRole})<br/>
-          <strong style="color:#0f172a;">Contact:</strong> <a href="mailto:${safeAdminEmail}" style="color:#0284c7;text-decoration:none;font-weight:600;">${safeAdminEmail}</a>
+          <strong style="color:#0f172a;">Email:</strong> <a href="mailto:${safeAdminEmail}" style="color:#0284c7;text-decoration:none;font-weight:600;">${safeAdminEmail}</a>
+          ${safeAdminPhone ? `<br/><strong style="color:#0f172a;">Phone:</strong> <a href="tel:${safeAdminPhone.replace(/\s+/g, "")}" style="color:#0284c7;text-decoration:none;font-weight:600;">${safeAdminPhone}</a>` : ""}
+          ${safeAdminPortfolio ? `<br/><strong style="color:#0f172a;">Portfolio:</strong> <a href="${safeAdminPortfolio}" target="_blank" style="color:#0284c7;text-decoration:none;font-weight:600;">${safeAdminPortfolio}</a>` : ""}
+          ${safeAdminGithub ? `<br/><strong style="color:#0f172a;">GitHub:</strong> <a href="${safeAdminGithub}" target="_blank" style="color:#0284c7;text-decoration:none;font-weight:600;">${safeAdminGithub}</a>` : ""}
         </td>
       </tr>
     </table>

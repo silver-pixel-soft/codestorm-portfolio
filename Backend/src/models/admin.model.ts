@@ -6,6 +6,9 @@ export interface AdminDocument extends Document {
   slot?: number;
   name: string;
   email: string;
+  phone: string;
+  portfolio: string;
+  github: string;
   password: string;
   role: string;
   profileCompleted: boolean;
@@ -34,6 +37,21 @@ const adminSchema = new Schema<AdminDocument>(
       required: true,
       unique: true,
       lowercase: true,
+      trim: true,
+    },
+    phone: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    portfolio: {
+      type: String,
+      default: "",
+      trim: true,
+    },
+    github: {
+      type: String,
+      default: "",
       trim: true,
     },
     password: {

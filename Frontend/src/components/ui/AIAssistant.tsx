@@ -102,46 +102,272 @@ export const AIAssistant: React.FC = () => {
     dispatch(clearMessages());
   };
 
-  // Format assistant markdown text (bold, bullet points, headers)
+  // Safe inline markdown renderer: links, code, bold+italic, bold, italic, bare URLs & emails
+  const renderInlineMarkdown = (text: string, keyPrefix: string): React.ReactNode[] => {
+    const tokenRegex =
+      /(\[[^\]]+\]\((?:https?:\/\/[^\s)]+|mailto:[^\s)]+|\/[^\s)]*)\)|`[^`]+`|\*\*\*[^*]+\*\*\*|\*\*[^*]+\*\*|(?<!\*)\*[^*\n]+\*(?!\*)|https?:\/\/[^\s<>)\]]+|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/g;
+
+    const nodes: React.ReactNode[] = [];
+    let lastIndex = 0;
+    let match: RegExpExecArray | null;
+    let idx = 0;
+
+    while ((match = tokenRegex.exec(text)) !== null) {
+      if (match.index > lastIndex) {
+        nodes.push(text.slice(lastIndex, match.index));
+      }
+
+      const token = match[0];
+      const key = `${keyPrefix}-${idx++}`;
+
+      // Markdown link [label](url)
+      if (token.startsWith("[")) {
+        const linkMatch = token.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+        if (linkMatch) {
+          const [, label, rawUrl] = linkMatch;
+          const isExternal = rawUrl.startsWith("http://") || rawUrl.startsWith("https://");
+          nodes.push(
+            <a
+              key={key}
+              href={rawUrl}
+              target={isExternal ? "_blank" : undefined}
+              rel={isExternal ? "noopener noreferrer" : undefined}
+              className="text-sky-300 hover:text-sky-200 underline underline-offset-2 decoration-sky-400/50 hover:decoration-sky-300 font-medium break-words transition-colors"
+            >
+              {label}
+            </a>
+          );
+          lastIndex = match.index + token.length;
+          continue;
+        }
+      }
+
+      // Inline code `code`
+      if (token.startsWith("`") && token.endsWith("`")) {
+        nodes.push(
+          <code
+            key={key}
+            className="px-1.5 py-0.5 rounded-md bg-white/[0.08] border border-white/[0.1] text-cyan-200 font-mono text-[11px] break-all"
+          >
+            {token.slice(1, -1)}
+          </code>
+        );
+      }
+      // Bold + italic ***text***
+      else if (token.startsWith("***") && token.endsWith("***")) {
+        nodes.push(
+          <strong key={key} className="font-bold italic text-white">
+            {token.slice(3, -3)}
+          </strong>
+        );
+      }
+      // Bold **text**
+      else if (token.startsWith("**") && token.endsWith("**")) {
+        nodes.push(
+          <strong key={key} className="font-semibold text-white">
+            {token.slice(2, -2)}
+          </strong>
+        );
+      }
+      // Italic *text*
+      else if (token.startsWith("*") && token.endsWith("*")) {
+        nodes.push(
+          <em key={key} className="italic text-sky-200">
+            {token.slice(1, -1)}
+          </em>
+        );
+      }
+      // Bare URL https://...
+      else if (token.startsWith("http://") || token.startsWith("https://")) {
+        const cleanUrl = token.replace(/[.,;:!?]+$/, "");
+        const trailing = token.slice(cleanUrl.length);
+        const displayLabel = cleanUrl.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
+        nodes.push(
+          <a
+            key={key}
+            href={cleanUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-sky-300 hover:text-sky-200 underline underline-offset-2 decoration-sky-400/50 hover:decoration-sky-300 font-medium break-all transition-colors"
+          >
+            {displayLabel}
+          </a>
+        );
+        if (trailing) nodes.push(trailing);
+      }
+      // Bare email
+      else if (token.includes("@")) {
+        nodes.push(
+          <a
+            key={key}
+            href={`mailto:${token}`}
+            className="text-sky-300 hover:text-sky-200 underline underline-offset-2 decoration-sky-400/50 break-all transition-colors"
+          >
+            {token}
+          </a>
+        );
+      } else {
+        nodes.push(token);
+      }
+
+      lastIndex = match.index + token.length;
+    }
+
+    if (lastIndex < text.length) {
+      nodes.push(text.slice(lastIndex));
+    }
+
+    return nodes;
+  };
+
+  // Block-level markdown renderer (headings, lists, sub-bullets, numbered lists, code blocks, quotes, rules)
   const renderFormattedText = (content: string) => {
-    const lines = content.split("\n");
+    const lines = content.replace(/\r\n/g, "\n").split("\n");
+    const elements: React.ReactNode[] = [];
+    let i = 0;
+
+    while (i < lines.length) {
+      const line = lines[i];
+      const trimmed = line.trim();
+
+      // Skip blank lines with subtle spacing
+      if (!trimmed) {
+        if (elements.length > 0 && i < lines.length - 1) {
+          elements.push(<div key={`sp-${i}`} className="h-1.5" />);
+        }
+        i++;
+        continue;
+      }
+
+      // Fenced code block ```
+      if (trimmed.startsWith("```")) {
+        const codeLines: string[] = [];
+        const startIdx = i;
+        i++;
+        while (i < lines.length && !lines[i].trim().startsWith("```")) {
+          codeLines.push(lines[i]);
+          i++;
+        }
+        i++; // skip closing ```
+        elements.push(
+          <pre
+            key={`code-${startIdx}`}
+            className="my-1.5 p-2.5 rounded-xl bg-black/50 border border-white/[0.08] overflow-x-auto text-[11px] font-mono text-cyan-200 leading-relaxed"
+          >
+            <code>{codeLines.join("\n")}</code>
+          </pre>
+        );
+        continue;
+      }
+
+      // Horizontal divider ---
+      if (/^([-*_]){3,}$/.test(trimmed)) {
+        elements.push(<hr key={`hr-${i}`} className="border-white/[0.1] my-2" />);
+        i++;
+        continue;
+      }
+
+      // Headings (# / ## / ### / ####)
+      const headingMatch = line.match(/^\s*(#{1,4})\s+(.+)$/);
+      if (headingMatch) {
+        const level = headingMatch[1].length;
+        const text = headingMatch[2].replace(/\s*#+\s*$/, "").trim();
+        elements.push(
+          <h4
+            key={`h-${i}`}
+            className={`${
+              elements.length > 0 ? "pt-1.5" : ""
+            } font-bold tracking-tight text-sky-300 ${
+              level <= 2 ? "text-[13.5px]" : "text-xs sm:text-[13px]"
+            }`}
+          >
+            {renderInlineMarkdown(text, `h-${i}`)}
+          </h4>
+        );
+        i++;
+        continue;
+      }
+
+      // Blockquote (> text)
+      const quoteMatch = line.match(/^\s*>\s?(.*)$/);
+      if (quoteMatch) {
+        elements.push(
+          <blockquote
+            key={`q-${i}`}
+            className="pl-2.5 border-l-2 border-sky-400/50 text-neutral-300 italic my-1 break-words"
+          >
+            {renderInlineMarkdown(quoteMatch[1], `q-${i}`)}
+          </blockquote>
+        );
+        i++;
+        continue;
+      }
+
+      // Bullet list item (-, *, •) including indented sub-bullets
+      const bulletMatch = line.match(/^(\s*)([-*•])\s+(.+)$/);
+      if (bulletMatch) {
+        const indentSpaces = bulletMatch[1].replace(/\t/g, "  ").length;
+        const depth = Math.min(Math.floor(indentSpaces / 2), 2);
+        const itemText = bulletMatch[3];
+        elements.push(
+          <div
+            key={`b-${i}`}
+            className={`flex items-start gap-2 min-w-0 ${
+              depth === 0 ? "pl-0.5" : depth === 1 ? "pl-4" : "pl-7"
+            }`}
+          >
+            <span
+              className={`shrink-0 mt-[7px] rounded-full ${
+                depth === 0
+                  ? "w-1.5 h-1.5 bg-sky-400"
+                  : "w-1 h-1 bg-sky-300/60 ring-1 ring-sky-400/50"
+              }`}
+            />
+            <span className="flex-1 min-w-0 break-words">
+              {renderInlineMarkdown(itemText, `b-${i}`)}
+            </span>
+          </div>
+        );
+        i++;
+        continue;
+      }
+
+      // Numbered list item (1. text)
+      const numMatch = line.match(/^(\s*)(\d+)[.)]\s+(.+)$/);
+      if (numMatch) {
+        const indentSpaces = numMatch[1].replace(/\t/g, "  ").length;
+        const depth = Math.min(Math.floor(indentSpaces / 2), 1);
+        const num = numMatch[2];
+        const itemText = numMatch[3];
+        elements.push(
+          <div
+            key={`n-${i}`}
+            className={`flex items-start gap-2 min-w-0 ${depth === 1 ? "pl-4" : "pl-0.5"}`}
+          >
+            <span className="shrink-0 font-mono text-[11px] font-semibold text-sky-400 mt-[1px] min-w-[1.25rem]">
+              {num}.
+            </span>
+            <span className="flex-1 min-w-0 break-words">
+              {renderInlineMarkdown(itemText, `n-${i}`)}
+            </span>
+          </div>
+        );
+        i++;
+        continue;
+      }
+
+      // Regular paragraph
+      elements.push(
+        <p key={`p-${i}`} className="break-words">
+          {renderInlineMarkdown(trimmed, `p-${i}`)}
+        </p>
+      );
+      i++;
+    }
+
     return (
-      <div className="space-y-1.5 text-xs sm:text-[13px] leading-relaxed">
-        {lines.map((line, idx) => {
-          if (!line.trim()) return <div key={idx} className="h-1" />;
-
-          // Process bold tags (**text**)
-          const parts = line.split(/(\*\*.*?\*\*)/g);
-
-          const formattedLine = parts.map((part, pIdx) => {
-            if (part.startsWith("**") && part.endsWith("**")) {
-              return (
-                <strong key={pIdx} className="font-bold text-white">
-                  {part.slice(2, -2)}
-                </strong>
-              );
-            }
-            if (part.startsWith("*") && part.endsWith("*")) {
-              return (
-                <em key={pIdx} className="italic text-sky-200">
-                  {part.slice(1, -1)}
-                </em>
-              );
-            }
-            return part;
-          });
-
-          if (line.startsWith("• ") || line.startsWith("- ")) {
-            return (
-              <div key={idx} className="flex items-start gap-1.5 pl-1">
-                <span className="text-sky-400 mt-0.5">•</span>
-                <span>{formattedLine}</span>
-              </div>
-            );
-          }
-
-          return <p key={idx}>{formattedLine}</p>;
-        })}
+      <div className="space-y-1.5 text-xs sm:text-[13px] leading-relaxed text-neutral-200 break-words">
+        {elements}
       </div>
     );
   };
@@ -224,7 +450,7 @@ export const AIAssistant: React.FC = () => {
                   msg.sender === "user" ? "items-end" : "items-start"
                 }`}
               >
-                <div className="flex items-end gap-2 max-w-[85%]">
+                <div className="flex items-end gap-2 max-w-[90%] min-w-0">
                   {msg.sender === "assistant" && (
                     <div className="w-6 h-6 rounded-full bg-[#090d18] border border-sky-400/40 p-0.5 flex items-center justify-center flex-shrink-0 mb-1 overflow-hidden shadow-sm">
                       <img src="/codestorm-logo.png" alt="CodeStorm" className="w-full h-full object-contain" />
@@ -232,7 +458,7 @@ export const AIAssistant: React.FC = () => {
                   )}
 
                   <div
-                    className={`rounded-2xl p-3.5 ${
+                    className={`rounded-2xl p-3.5 min-w-0 max-w-full overflow-hidden ${
                       msg.sender === "user"
                         ? "bg-gradient-to-tr from-sky-500 to-indigo-600 text-white rounded-br-xs shadow-md shadow-sky-500/20"
                         : "bg-white/[0.05] border border-white/[0.08] text-neutral-200 rounded-bl-xs shadow-sm"

@@ -6,6 +6,9 @@ export interface SafeAdminProfile {
   slot: number;
   name: string;
   email: string;
+  phone: string;
+  portfolio: string;
+  github: string;
   role: string;
   profileCompleted: boolean;
   mustChangePassword: boolean;
@@ -13,6 +16,14 @@ export interface SafeAdminProfile {
   lastLoginAt?: string | null;
   createdAt?: string;
 }
+
+export const normalizeOptionalUrl = (value: unknown): string => {
+  const raw = String(value ?? "").trim();
+  if (!raw) return "";
+  if (/^https?:\/\//i.test(raw)) return raw;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(raw)) return ""; // reject non-http(s) schemes (e.g. javascript:)
+  return `https://${raw}`;
+};
 
 export interface AdminTokenPayload {
   sub: string;
@@ -36,6 +47,9 @@ export const sanitizeAdminDoc = (admin: AdminDocument): SafeAdminProfile => {
     slot: admin.slot || 0,
     name,
     email: admin.email,
+    phone: (admin.phone || "").trim(),
+    portfolio: (admin.portfolio || "").trim(),
+    github: (admin.github || "").trim(),
     role,
     profileCompleted,
     mustChangePassword,
